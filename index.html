@@ -1254,56 +1254,132 @@
         }
 
         function loadSampleCreditCards() {
-            const today = new Date();
-            const d1 = new Date(today.getFullYear(), today.getMonth() - 2, 15);
-            const d2 = new Date(today.getFullYear(), today.getMonth() - 1, 15);
-            const todayStr = toISODateString(today);
-
             creditCards = [
                 {
-                    id: 'cc-demo-1',
-                    bankName: 'Garanti BBVA',
-                    cardName: 'Bonus Platinum',
-                    limit: 120000,
-                    singleDebt: 6450,
-                    cutoffDay: 15,
-                    dueDay: 25,
+                    id: 'cc-user-1',
+                    bankName: 'Türkiye İş Bankası',
+                    cardName: 'maximum platinum',
+                    limit: 219100,
+                    singleDebt: 24237.64,
+                    cutoffDay: 29,
+                    dueDay: 9,
                     minRateMode: 'auto',
-                    recentSpends: [
-                        { id: 'sp-demo-1', amount: 1850, description: 'Market Alışverişi', date: todayStr },
-                        { id: 'sp-demo-2', amount: 4600, description: 'Akaryakıt & Otoyol', date: todayStr }
-                    ],
+                    recentSpends: [],
                     installments: [
                         {
-                            id: 'inst-demo-1',
-                            description: 'Beyaz Eşya / Buzdolabı',
-                            totalAmount: 27000,
-                            totalMonths: 6,
-                            paidMonths: 2,
-                            startDate: toISODateString(d1)
+                            id: 'inst-is-1',
+                            description: 'nakit avans',
+                            totalAmount: 25000,
+                            totalMonths: 3,
+                            paidMonths: 0,
+                            startDate: '2026-12-01'
                         },
                         {
-                            id: 'inst-demo-2',
-                            description: 'Uçak Bileti & Otel',
-                            totalAmount: 12000,
-                            totalMonths: 3,
-                            paidMonths: 1,
-                            startDate: toISODateString(d2)
+                            id: 'inst-is-2',
+                            description: 'doping',
+                            totalAmount: 6241.44,
+                            totalMonths: 12,
+                            paidMonths: 11,
+                            startDate: '2026-01-01'
                         }
                     ]
                 },
                 {
-                    id: 'cc-demo-2',
-                    bankName: 'Yapı Kredi',
-                    cardName: 'Worldcard',
-                    limit: 45000,
-                    singleDebt: 3200,
-                    cutoffDay: 10,
-                    dueDay: 20,
+                    id: 'cc-user-2',
+                    bankName: 'Kuveyt Türk',
+                    cardName: 'Sağlam',
+                    limit: 150000,
+                    singleDebt: 2776.60,
+                    cutoffDay: 30,
+                    dueDay: 10,
                     minRateMode: 'auto',
                     recentSpends: [
-                        { id: 'sp-demo-3', amount: 3200, description: 'Online Alışveriş', date: todayStr }
+                        { id: 'sp-kt-1', amount: 895.60, description: 'Fatura Ödemesi cep', date: '2026-12-01' },
+                        { id: 'sp-kt-2', amount: 607.00, description: 'Fatura Ödemesi annem', date: '2026-12-01' },
+                        { id: 'sp-kt-3', amount: 697.00, description: 'Fatura Ödemesi babam', date: '2026-12-01' },
+                        { id: 'sp-kt-4', amount: 577.00, description: 'derya cep', date: '2026-12-01' }
                     ],
+                    installments: [
+                        {
+                            id: 'inst-kt-1',
+                            description: 'flo',
+                            totalAmount: 7210.00,
+                            totalMonths: 8,
+                            paidMonths: 3,
+                            startDate: '2026-09-01'
+                        },
+                        {
+                            id: 'inst-kt-2',
+                            description: 'veteriner',
+                            totalAmount: 3000.00,
+                            totalMonths: 5,
+                            paidMonths: 0,
+                            startDate: '2026-12-01'
+                        },
+                        {
+                            id: 'inst-kt-3',
+                            description: 'defacto',
+                            totalAmount: 3104.97,
+                            totalMonths: 9,
+                            paidMonths: 3,
+                            startDate: '2026-09-01'
+                        },
+                        {
+                            id: 'inst-kt-4',
+                            description: 'IST AVM',
+                            totalAmount: 7200.00,
+                            totalMonths: 9,
+                            paidMonths: 3,
+                            startDate: '2026-09-01'
+                        },
+                        {
+                            id: 'inst-kt-5',
+                            description: 'hastane',
+                            totalAmount: 1560.00,
+                            totalMonths: 5,
+                            paidMonths: 3,
+                            startDate: '2026-09-01'
+                        },
+                        {
+                            id: 'inst-kt-6',
+                            description: 'Hastane',
+                            totalAmount: 5450.00,
+                            totalMonths: 5,
+                            paidMonths: 3,
+                            startDate: '2026-09-01'
+                        },
+                        {
+                            id: 'inst-kt-7',
+                            description: 'Samsun Ablam',
+                            totalAmount: 100000.00,
+                            totalMonths: 8,
+                            paidMonths: 0,
+                            startDate: '2026-12-01'
+                        }
+                    ]
+                },
+                {
+                    id: 'cc-user-3',
+                    bankName: 'Enpara.com',
+                    cardName: 'EnCard',
+                    limit: 10000,
+                    singleDebt: 0,
+                    cutoffDay: 30,
+                    dueDay: 10,
+                    minRateMode: 'auto',
+                    recentSpends: [],
+                    installments: []
+                },
+                {
+                    id: 'cc-user-4',
+                    bankName: 'Yapı Kredi',
+                    cardName: 'Worldcard',
+                    limit: 150000,
+                    singleDebt: 76257.49,
+                    cutoffDay: 29,
+                    dueDay: 9,
+                    minRateMode: 'auto',
+                    recentSpends: [],
                     installments: []
                 }
             ];
@@ -1399,19 +1475,46 @@
         function loadSampleKmhData() {
             kmhAccounts = [
                 {
-                    id: 'kmh-demo-1',
-                    bankName: 'Akbank',
-                    label: 'Artı Para (Maaş)',
-                    limit: 45000,
-                    usedAmount: 14250,
+                    id: 'kmh-user-1',
+                    bankName: 'Yapı Kredi',
+                    label: 'Maaş',
+                    limit: 299200,
+                    usedAmount: 278358.33,
                     monthlyRate: 4.25,
                     cutoffDay: 30
                 },
                 {
-                    id: 'kmh-demo-2',
+                    id: 'kmh-user-2',
+                    bankName: 'Enpara.com',
+                    label: 'artı para',
+                    limit: 60000,
+                    usedAmount: 50738.62,
+                    monthlyRate: 4.25,
+                    cutoffDay: 30
+                },
+                {
+                    id: 'kmh-user-3',
+                    bankName: 'Türkiye İş Bankası',
+                    label: 'dialog',
+                    limit: 20640,
+                    usedAmount: 11555.14,
+                    monthlyRate: 4.25,
+                    cutoffDay: 30
+                },
+                {
+                    id: 'kmh-user-4',
+                    bankName: 'Akbank',
+                    label: 'Artı Para (Maaş)',
+                    limit: 10000,
+                    usedAmount: 4561.10,
+                    monthlyRate: 4.25,
+                    cutoffDay: 30
+                },
+                {
+                    id: 'kmh-user-5',
                     bankName: 'Türkiye İş Bankası',
                     label: 'Ek Hesap',
-                    limit: 30000,
+                    limit: 5000,
                     usedAmount: 0,
                     monthlyRate: 4.25,
                     cutoffDay: 28
@@ -1426,44 +1529,50 @@
         }
 
         function loadSampleData() {
-            const today = new Date();
-            const d1 = new Date(today.getFullYear(), today.getMonth() - 9, 15);
-            const start1 = toISODateString(d1);
-
-            const d2 = new Date(today.getFullYear(), today.getMonth() - 18, 22);
-            const start2 = toISODateString(d2);
-
-            const sample1 = {
-                id: 'demo-1',
-                bankName: 'Garanti BBVA',
-                loanType: 'İhtiyaç Kredisi',
-                principal: 120000,
-                interestRate: 3.69,
-                startDate: start1,
-                paymentDay: 15,
-                totalInstallments: 24,
-                paidInstallments: calculateElapsedInstallments(start1, 24),
-                includeKkdf: true,
-                includeBsmv: true,
-                monthlyInstallment: calculateMonthlyPMT(120000, 3.69, 24, true, true)
-            };
-
-            const sample2 = {
-                id: 'demo-2',
-                bankName: 'Ziraat Bankası',
-                loanType: 'Konut Kredisi',
-                principal: 850000,
-                interestRate: 2.79,
-                startDate: start2,
-                paymentDay: 22,
-                totalInstallments: 60,
-                paidInstallments: calculateElapsedInstallments(start2, 60),
-                includeKkdf: false,
-                includeBsmv: false,
-                monthlyInstallment: calculateMonthlyPMT(850000, 2.79, 60, false, false)
-            };
-
-            loans = [sample1, sample2];
+            loans = [
+                {
+                    id: 'loan-user-1',
+                    bankName: 'Yapı Kredi',
+                    loanType: 'İhtiyaç Kredisi',
+                    principal: 250000,
+                    interestRate: 4.69,
+                    startDate: '2026-03-13',
+                    paymentDay: 13,
+                    totalInstallments: 24,
+                    paidInstallments: 9,
+                    includeKkdf: true,
+                    includeBsmv: true,
+                    monthlyInstallment: 20098.65
+                },
+                {
+                    id: 'loan-user-2',
+                    bankName: 'Akbank',
+                    loanType: 'İhtiyaç Kredisi',
+                    principal: 140392.45,
+                    interestRate: 4.23,
+                    startDate: '2026-10-08',
+                    paymentDay: 8,
+                    totalInstallments: 24,
+                    paidInstallments: 2,
+                    includeKkdf: true,
+                    includeBsmv: true,
+                    monthlyInstallment: 11644.24
+                },
+                {
+                    id: 'loan-user-3',
+                    bankName: 'QNB Finansbank',
+                    loanType: 'İhtiyaç Kredisi',
+                    principal: 164605.80,
+                    interestRate: 4.51,
+                    startDate: '2026-12-19',
+                    paymentDay: 19,
+                    totalInstallments: 24,
+                    paidInstallments: 0,
+                    includeKkdf: true,
+                    includeBsmv: true,
+                    monthlyInstallment: 12950.06
+                }
+            ];
             localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
         }
 
