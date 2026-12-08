@@ -57,8 +57,13 @@
                 </div>
             </div>
 
-            <!-- Dışa / İçe Aktar ve Yeni Ekle Butonları -->
+            <!-- Dışa / İçe Aktar, Bulut ve Yeni Ekle Butonları -->
             <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <button id="cloud-status-btn" onclick="openCloudModal()" class="bg-navy-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Firebase Bulut Senkronizasyon Ayarları">
+                    <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    <i class="fa-solid fa-cloud text-amber-400"></i>
+                    <span id="cloud-status-text">Bulut</span>
+                </button>
                 <button onclick="syncAllLoansToToday()" class="bg-navy-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="Tüm kredilerin ödenen taksitlerini bugünün tarihine göre güncelle">
                     <i class="fa-solid fa-rotate text-emerald-400"></i>
                     <span class="hidden lg:inline">Bugüne Eşitle</span>
@@ -97,7 +102,6 @@
 
         <!-- Özet Gösterge Paneli (Dashboard Kartları) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <!-- Kart 1: Toplam Kalan Borç -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden">
                 <div class="flex justify-between items-start">
                     <div>
@@ -113,7 +117,6 @@
                 </p>
             </div>
 
-            <!-- Kart 2: Bu Ay Ödenecek Tutar -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden">
                 <div class="flex justify-between items-start">
                     <div>
@@ -127,7 +130,6 @@
                 <p id="stat-monthly-detail" class="text-xs text-slate-500 mt-3">Kredi + Kart Ekstresi + KMH Faizi</p>
             </div>
 
-            <!-- Kart 3: Kredi Kartları Toplam Borç & Asgari -->
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden">
                 <div class="flex justify-between items-start">
                     <div>
@@ -141,7 +143,6 @@
                 <p id="stat-cc-limit-info" class="text-xs text-slate-500 mt-3">Ekstre: ₺0,00 • Asgari: ₺0,00</p>
             </div>
 
-            <!-- Kart 4: Kredi İlerlemesi & KMH -->
             <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-md relative overflow-hidden">
                 <div class="flex justify-between items-start">
                     <div>
@@ -161,7 +162,7 @@
             </div>
         </section>
 
-        <!-- Orta Bölüm: Kredi Kartları, KMH, Taksitli Krediler ve Grafik -->
+        <!-- Orta Bölüm: Sekmeli Borç Yönetimi ve Grafik -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
             <!-- Sol / Ana Alan: Sekmeli Borç Yönetimi (2 Kolon Genişlik) -->
@@ -279,13 +280,13 @@
                 <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-2xl p-5 shadow-sm">
                     <h4 class="font-semibold text-sm flex items-center gap-2 text-emerald-400 mb-2">
                         <i class="fa-solid fa-lightbulb"></i>
-                        Finansal Hesaplama Kuralları
+                        Bulut & Finansal Kurallar
                     </h4>
                     <p class="text-xs text-slate-300 leading-relaxed mb-3">
-                        İhtiyaç kredileri ve KMH faizlerinde <strong>%15 KKDF + %15 BSMV</strong> uygulanır. Kredi kartlarında asgari ödeme BDDK kuralına göre 50.000 ₺ altı limitlerde <strong>%20</strong>, üzeri limitlerde <strong>%40</strong> olarak hesaplanır.
+                        Üst menüdeki <strong>Bulut</strong> butonundan Firebase veritabanınızı bağlayarak tüm cihazlarınızda canlı eşitleme sağlayabilirsiniz. İhtiyaç kredileri ve KMH'da <strong>%15 KKDF + %15 BSMV</strong> uygulanır.
                     </p>
                     <div class="text-xs text-slate-400 border-t border-slate-700/80 pt-3 flex items-center justify-between">
-                        <span>Veriler tarayıcınızda saklanır.</span>
+                        <span id="storage-mode-label">Yerel Depolama Aktif</span>
                         <button onclick="resetDemoData()" class="text-emerald-400 hover:underline font-medium">Örnek Veri Yükle</button>
                     </div>
                 </div>
@@ -296,9 +297,66 @@
     <!-- Alt Bilgi (Footer) -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-12">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
-            KrediTrack &copy; 2026 - Kişisel Finans, Kredi Kartı ve Kredi Takip Asistanı. Tüm veriler yerel cihazınızda saklanır.
+            KrediTrack &copy; 2026 - Kişisel Finans, Kredi Kartı ve Kredi Takip Asistanı.
         </div>
     </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 0: FIREBASE BULUT SENKRONİZASYON AYARLARI -->
+    <!-- ===================================================================== -->
+    <div id="cloud-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden my-auto">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-cloud text-amber-400"></i>
+                    <span>Firebase Bulut Senkronizasyonu</span>
+                </h3>
+                <button onclick="closeCloudModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="cloud-form" onsubmit="saveCloudConfig(event)" class="p-6 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 space-y-1">
+                    <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i> Nasıl Çalışır?</p>
+                    <p>Firebase Realtime Database bilgilerinizi bir kez girdiğinizde yaptığınız tüm işlemler buluta kaydedilir ve telefon/bilgisayar arasında otomatik eşitlenir.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Firebase Database URL *</label>
+                    <input type="url" id="fb-database-url" required placeholder="https://proje-adiniz-default-rtdb.europe-west1.firebasedatabase.app" 
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Firebase Web API Key *</label>
+                    <input type="text" id="fb-api-key" required placeholder="AIzaSy..." 
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kişisel Veri Yolu (Kasa Adı)</label>
+                    <input type="text" id="fb-vault-path" value="kisisel_kasa_1" placeholder="kisisel_kasa_1" 
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                    <p class="text-[11px] text-slate-400 mt-1">Tüm cihazlarınızda aynı kasa adını kullanın.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" id="disconnect-cloud-btn" onclick="disconnectCloud()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                        Bağlantıyı Kes
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="syncFromCloudNow()" id="pull-cloud-btn" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+                            Buluttan Çek
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition">
+                            Kaydet ve Bağlan
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- MODAL 1: KREDİ EKLEME / DÜZENLEME FORMU -->
@@ -901,13 +959,176 @@
         const STORAGE_KEY = 'kreditrack_loans_v2';
         const KMH_STORAGE_KEY = 'kreditrack_kmh_v1';
         const CC_STORAGE_KEY = 'kreditrack_cc_v1';
+        const CLOUD_CONFIG_KEY = 'kreditrack_firebase_cfg_v1';
+
         let loans = [];
         let kmhAccounts = [];
         let creditCards = [];
+        let cloudConfig = null;
         let bankChartInstance = null;
         let loanIdToDelete = null;
         let kmhAdjustMode = 'pay';
         let activeTab = 'loans';
+
+        // =====================================================================
+        // FIREBASE REALTIME DATABASE BULUT SENKRONİZASYON MODÜLÜ
+        // =====================================================================
+        function loadCloudConfig() {
+            try {
+                const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+                cloudConfig = raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                cloudConfig = null;
+            }
+            updateCloudStatusUI();
+        }
+
+        function updateCloudStatusUI(syncing = false) {
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+            const label = document.getElementById('storage-mode-label');
+            const btn = document.getElementById('cloud-status-btn');
+
+            if (!dot || !text) return;
+
+            if (syncing) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+                text.textContent = 'Eşitleniyor...';
+                return;
+            }
+
+            if (cloudConfig && cloudConfig.databaseURL && cloudConfig.apiKey) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = 'Bulut Aktif';
+                if (btn) btn.classList.add('border-emerald-500/40', 'text-emerald-200');
+                if (label) label.textContent = 'Firebase Bulut Senkronizasyonu Aktif';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                text.textContent = 'Bulut';
+                if (btn) btn.classList.remove('border-emerald-500/40', 'text-emerald-200');
+                if (label) label.textContent = 'Yerel Depolama Aktif';
+            }
+        }
+
+        function getFirebaseEndpoint() {
+            if (!cloudConfig || !cloudConfig.databaseURL || !cloudConfig.apiKey) return null;
+            const cleanUrl = cloudConfig.databaseURL.replace(/\/+$/, '');
+            const vault = (cloudConfig.vaultPath || 'kisisel_kasa_1').replace(/[^a-zA-Z0-9_-]/g, '_');
+            return `${cleanUrl}/kreditrack/${vault}.json?auth=${encodeURIComponent(cloudConfig.apiKey)}`;
+        }
+
+        async function pushAllToCloud(silent = true) {
+            const endpoint = getFirebaseEndpoint();
+            if (!endpoint) return;
+
+            updateCloudStatusUI(true);
+            try {
+                const payload = {
+                    updatedAt: new Date().toISOString(),
+                    loans,
+                    kmhAccounts,
+                    creditCards
+                };
+                const res = await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('Bulut yazma hatası: ' + res.status);
+                updateCloudStatusUI(false);
+                if (!silent) showToast('Veriler Firebase bulutuna başarıyla kaydedildi.', 'success');
+            } catch (err) {
+                console.error(err);
+                updateCloudStatusUI(false);
+                if (!silent) showToast('Buluta kaydedilirken hata oluştu. URL ve API Key bilgilerini kontrol edin.', 'error');
+            }
+        }
+
+        async function pullAllFromCloud(silent = false) {
+            const endpoint = getFirebaseEndpoint();
+            if (!endpoint) return;
+
+            updateCloudStatusUI(true);
+            try {
+                const res = await fetch(endpoint);
+                if (!res.ok) throw new Error('Bulut okuma hatası: ' + res.status);
+                const data = await res.json();
+
+                if (data && (Array.isArray(data.loans) || Array.isArray(data.kmhAccounts) || Array.isArray(data.creditCards))) {
+                    loans = Array.isArray(data.loans) ? data.loans.map(normalizeLoan) : [];
+                    kmhAccounts = Array.isArray(data.kmhAccounts) ? data.kmhAccounts : [];
+                    creditCards = Array.isArray(data.creditCards) ? data.creditCards : [];
+
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
+                    localStorage.setItem(KMH_STORAGE_KEY, JSON.stringify(kmhAccounts));
+                    localStorage.setItem(CC_STORAGE_KEY, JSON.stringify(creditCards));
+                    renderApp();
+                    if (!silent) showToast('Veriler Firebase bulutundan güncellendi.', 'success');
+                } else if (data === null) {
+                    // Bulut henüz boşsa mevcut yerel verileri buluta yükle
+                    await pushAllToCloud(true);
+                    if (!silent) showToast('Bulut kasası oluşturuldu ve mevcut verileriniz yüklendi.', 'success');
+                }
+                updateCloudStatusUI(false);
+            } catch (err) {
+                console.error(err);
+                updateCloudStatusUI(false);
+                if (!silent) showToast('Buluta bağlanılamadı. Test modu süresini veya anahtarları kontrol edin.', 'error');
+            }
+        }
+
+        function openCloudModal() {
+            const urlEl = document.getElementById('fb-database-url');
+            const keyEl = document.getElementById('fb-api-key');
+            const pathEl = document.getElementById('fb-vault-path');
+            const discBtn = document.getElementById('disconnect-cloud-btn');
+            const pullBtn = document.getElementById('pull-cloud-btn');
+
+            if (cloudConfig) {
+                urlEl.value = cloudConfig.databaseURL || '';
+                keyEl.value = cloudConfig.apiKey || '';
+                pathEl.value = cloudConfig.vaultPath || 'kisisel_kasa_1';
+                discBtn.classList.remove('hidden');
+                pullBtn.classList.remove('hidden');
+            } else {
+                urlEl.value = '';
+                keyEl.value = '';
+                pathEl.value = 'kisisel_kasa_1';
+                discBtn.classList.add('hidden');
+                pullBtn.classList.add('hidden');
+            }
+
+            document.getElementById('cloud-modal').classList.remove('hidden');
+        }
+
+        function closeCloudModal() {
+            document.getElementById('cloud-modal').classList.add('hidden');
+        }
+
+        async function saveCloudConfig(event) {
+            event.preventDefault();
+            const databaseURL = document.getElementById('fb-database-url').value.trim();
+            const apiKey = document.getElementById('fb-api-key').value.trim();
+            const vaultPath = document.getElementById('fb-vault-path').value.trim() || 'kisisel_kasa_1';
+
+            cloudConfig = { databaseURL, apiKey, vaultPath };
+            localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+            closeCloudModal();
+            await pullAllFromCloud(false);
+        }
+
+        function syncFromCloudNow() {
+            closeCloudModal();
+            pullAllFromCloud(false);
+        }
+
+        function disconnectCloud() {
+            localStorage.removeItem(CLOUD_CONFIG_KEY);
+            cloudConfig = null;
+            updateCloudStatusUI(false);
+            closeCloudModal();
+            showToast('Firebase bulut bağlantısı kesildi. Yerel depolama kullanılıyor.', 'info');
+        }
 
         function switchActiveTab(tabName) {
             activeTab = tabName;
@@ -1004,10 +1225,14 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            loadCloudConfig();
             loadLoans();
             loadKmhAccounts();
             loadCreditCards();
             renderApp();
+            if (cloudConfig && cloudConfig.databaseURL && cloudConfig.apiKey) {
+                pullAllFromCloud(true);
+            }
         });
 
         // =====================================================================
@@ -1082,11 +1307,12 @@
                     installments: []
                 }
             ];
-            saveCardsToStorage();
+            localStorage.setItem(CC_STORAGE_KEY, JSON.stringify(creditCards));
         }
 
         function saveCardsToStorage() {
             localStorage.setItem(CC_STORAGE_KEY, JSON.stringify(creditCards));
+            pushAllToCloud(true);
         }
 
         function calculateCardSummary(card) {
@@ -1145,7 +1371,7 @@
                 if (stored) {
                     const parsed = JSON.parse(stored);
                     loans = Array.isArray(parsed) ? parsed.map(normalizeLoan) : [];
-                    saveToStorage();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
                 } else {
                     loadSampleData();
                 }
@@ -1191,11 +1417,12 @@
                     cutoffDay: 28
                 }
             ];
-            saveKmhToStorage();
+            localStorage.setItem(KMH_STORAGE_KEY, JSON.stringify(kmhAccounts));
         }
 
         function saveKmhToStorage() {
             localStorage.setItem(KMH_STORAGE_KEY, JSON.stringify(kmhAccounts));
+            pushAllToCloud(true);
         }
 
         function loadSampleData() {
@@ -1237,19 +1464,21 @@
             };
 
             loans = [sample1, sample2];
-            saveToStorage();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
         }
 
         function resetDemoData() {
             loadSampleData();
             loadSampleKmhData();
             loadSampleCreditCards();
+            pushAllToCloud(true);
             renderApp();
             showToast('Örnek kredi, kart ve ek hesap verileri güncel tarihe göre yeniden yüklendi.', 'success');
         }
 
         function saveToStorage() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
+            pushAllToCloud(true);
         }
 
         function calculateMonthlyPMT(principal, monthlyRatePercent, months, hasKkdf, hasBsmv) {
@@ -2379,7 +2608,6 @@
             };
         }
 
-        // Anlık Harcama Ekleme Modalı
         function openCardQuickSpendModal(cardId) {
             const card = creditCards.find(c => c.id === cardId);
             if (!card) return;
@@ -2458,7 +2686,6 @@
             }
         }
 
-        // Taksitli Harcama Modalı
         function openCardInstModal(cardId) {
             const card = creditCards.find(c => c.id === cardId);
             if (!card) return;
