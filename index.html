@@ -72,11 +72,11 @@
 
             <!-- Renkli Hızlı Aksiyon Butonları Barı -->
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Bulut Durumu / Firebase Ayarları -->
+                <!-- Bulut Durumu / Firebase Hızlı Kod Bağlantısı -->
                 <button onclick="openModal('modal-firebase')" id="cloud-status-btn" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition">
                     <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <i data-lucide="cloud" class="w-3.5 h-3.5 text-emerald-400"></i>
-                    <span id="cloud-status-text">Yerel Mod (Firebase Bağla)</span>
+                    <span id="cloud-status-text">Kişisel Kod Gir (Bulut)</span>
                 </button>
 
                 <!-- Bugüne Eşitle -->
@@ -498,57 +498,64 @@
                         <!-- Dinamik 6 Aylık Projeksiyon Barları -->
                     </div>
                 </div>
-
             </aside>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODALLAR (VERİ GİRİŞ & FİREBASE AYAR PENCERELERİ)                     -->
-    <!-- ===================================================================== -->
-    <div id="modal-backdrop" onclick="closeAllModals()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden"></div>
+    <!-- Modal Arka Plan Örtüsü -->
+    <div id="modal-backdrop" onclick="closeAllModals()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden transition-opacity"></div>
 
-    <!-- 1. Firebase Bulut Bağlantı Ayarları Modalı -->
-    <div id="modal-firebase" class="modal-box fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 hidden">
+    <!-- 1. Firebase Bulut Bağlantı Ayarları Modalı (Basitleştirilmiş Kişisel Kod Girişi) -->
+    <div id="modal-firebase" class="modal-box fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 hidden">
         <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
             <div class="flex items-center gap-2">
                 <i data-lucide="flame" class="w-5 h-5 text-amber-500"></i>
-                <h3 class="font-bold text-base text-slate-900">Firebase Realtime Database Bulut Ayarları</h3>
+                <h3 class="font-bold text-base text-slate-900">Bulut Senkronizasyon (Kişisel Kod)</h3>
             </div>
             <button onclick="closeAllModals()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
 
         <div class="space-y-4 text-xs">
-            <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-900 space-y-1">
-                <p class="font-bold">GitHub Pages + Firebase Nasıl Bağlanır?</p>
-                <ol class="list-decimal list-inside space-y-0.5 text-[11px]">
-                    <li>Firebase Console'da ücretsiz bir proje oluşturun ve <strong>Realtime Database</strong>'i başlatın.</li>
-                    <li>Veritabanı URL'nizi (örn: <code>https://proje-adi-default-rtdb.firebaseio.com</code>) aşağıya yapıştırın.</li>
-                    <li>Kişisel kullanıcı anahtarınızı belirleyin. Artık GitHub Pages üzerinden her cihazdan aynı verilere ulaşırsınız.</li>
-                </ol>
+            <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-950 space-y-1.5">
+                <p class="font-bold flex items-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Firebase Sunucusu Hazır ve Sabitlendi</span>
+                </p>
+                <p class="text-[11px] text-emerald-800 leading-relaxed">
+                    Artık sunucu adresi veya API anahtarı girmenize gerek yok. Sadece <strong>Kişisel Veri Kodunuzu</strong> (örn: <code>Kaya1</code>) yazın. Farklı cihazlarda adres çubuğunun sonuna <code>?key=Kaya1</code> ekleyerek doğrudan açabilirsiniz.
+                </p>
             </div>
 
             <div>
-                <label class="block font-bold text-slate-700 mb-1">Firebase Realtime Database URL *</label>
-                <input type="url" id="fb-db-url" placeholder="https://kreditrack-default-rtdb.firebaseio.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono">
+                <label class="block font-bold text-slate-700 mb-1.5">Kişisel Veri Kodu (Sync Key) *</label>
+                <div class="flex gap-2">
+                    <input type="text" id="fb-sync-key" placeholder="Örn: Kaya1" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold font-mono text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    <button type="button" onclick="quickConnectKey('Kaya1')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs transition" title="Kaya1 kodunu doldur">
+                        Kaya1
+                    </button>
+                </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Kişisel Veri Kodu (Sync Key) *</label>
-                    <input type="text" id="fb-sync-key" placeholder="orn: kaya_finans_2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono">
+            <!-- Gelişmiş Ayarlar (Varsayılan olarak gizli, sabit URL ve API Key içerir) -->
+            <details class="border border-slate-200 rounded-xl p-2.5 bg-slate-50/70">
+                <summary class="cursor-pointer font-semibold text-slate-600 select-none">Gelişmiş Sunucu Bilgileri (Sabitlenmiş)</summary>
+                <div class="mt-3 space-y-2.5 pt-2 border-t border-slate-200">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Firebase Realtime Database URL</label>
+                        <input type="url" id="fb-db-url" readonly class="w-full border border-slate-200 bg-slate-100 text-slate-500 rounded-lg px-2.5 py-1.5 text-[11px] font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Web API Key</label>
+                        <input type="text" id="fb-auth-token" readonly class="w-full border border-slate-200 bg-slate-100 text-slate-500 rounded-lg px-2.5 py-1.5 text-[11px] font-mono">
+                    </div>
                 </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Database Secret / Auth Token (Opsiyonel)</label>
-                    <input type="password" id="fb-auth-token" placeholder="Kurallar açıksa boş bırakın" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono">
-                </div>
-            </div>
+            </details>
 
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                <button type="button" onclick="disconnectFirebase()" class="text-rose-600 hover:underline font-semibold">Bağlantıyı Kes (Yerel Moda Dön)</button>
+                <button type="button" onclick="disconnectFirebase()" class="text-rose-600 hover:underline font-semibold">Çıkış Yap (Yerel Mod)</button>
                 <div class="flex gap-2">
                     <button type="button" onclick="closeAllModals()" class="px-4 py-2 border border-slate-300 rounded-lg font-medium">İptal</button>
-                    <button type="button" onclick="saveFirebaseConfig()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold">Kaydet ve Buluta Eşitle</button>
+                    <button type="button" onclick="saveFirebaseConfig()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold shadow-xs">Bağlan ve Eşitle</button>
                 </div>
             </div>
         </div>
@@ -817,6 +824,12 @@
         const LOCAL_STORAGE_KEY = 'kreditrack_state_v2';
         const FIREBASE_CFG_KEY = 'kreditrack_firebase_cfg_v1';
 
+        // Sabit Firebase Sunucu Yapılandırması (Tekrar girmenize gerek kalmaz)
+        const DEFAULT_FIREBASE_CONFIG = {
+            dbUrl: 'https://banka-kredi-takip-default-rtdb.europe-west1.firebasedatabase.app/',
+            apiKey: 'AIzaSyDPdwKLq9xWlWNWaWIjUsYwFqipR0eERdU'
+        };
+
         let state = {
             loans: [],
             cards: [],
@@ -830,55 +843,73 @@
         let donutChart = null;
         let parsedPdfItems = [];
 
-        // Banka Renk Paleti (Görseldeki gibi kurumsal banka renkleri)
-        const BANK_COLORS = {
-            'Yapı Kredi': '#1d4ed8',
-            'Akbank': '#dc2626',
-            'QNB Finansbank': '#0f172a',
-            'Enpara.com': '#f59e0b',
-            'Türkiye İş Bankası': '#2563eb',
-            'Kuveyt Türk': '#059669',
-            'Garanti BBVA': '#16a34a',
-            'Ziraat Bankası': '#b91c1c',
-            'VakıfBank': '#eab308',
-            'Halkbank': '#0284c7'
-        };
+        // --- YARDIMCI FORMAT VE RENK FONKSİYONLARI ---
+        function formatTL(val) {
+            const num = parseFloat(val) || 0;
+            return new Intl.NumberFormat('tr-TR', {
+                style: 'currency',
+                currency: 'TRY',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num);
+        }
 
-        function getBankColor(bankName) {
-            for (const key of Object.keys(BANK_COLORS)) {
-                if (bankName.toLowerCase().includes(key.toLowerCase())) return BANK_COLORS[key];
-            }
-            // Varsayılan deterministik renk
-            let hash = 0;
-            for (let i = 0; i < bankName.length; i++) hash = bankName.charCodeAt(i) + ((hash << 5) - hash);
-            const palette = ['#4f46e5', '#0891b2', '#7c3aed', '#db2777', '#ea580c', '#0d9488'];
-            return palette[Math.abs(hash) % palette.length];
+        function formatDateTR(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' });
         }
 
         function getBankShortCode(bankName) {
-            const clean = bankName.replace(/Türkiye|Bankası|Bank/gi, '').trim();
-            const parts = clean.split(' ');
-            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            if (!bankName) return 'BNK';
+            const clean = bankName.replace(/[^a-zA-ZçğıöşüÇĞİÖŞÜ\s]/g, '').trim();
+            const words = clean.split(/\s+/);
+            if (words.length >= 2) {
+                return (words[0][0] + words[1][0]).toUpperCase();
+            }
             return clean.slice(0, 2).toUpperCase();
         }
 
-        // Formatlayıcılar
-        const formatTL = (val) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 }).format(parseFloat(val) || 0);
-        const formatDateTR = (iso) => {
-            if (!iso) return '-';
-            const d = new Date(iso);
-            if (isNaN(d.getTime())) return iso;
-            return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
-        };
+        function getBankColor(bankName) {
+            const name = (bankName || '').toLowerCase();
+            if (name.includes('yapı kredi') || name.includes('yapi kredi')) return '#1d4ed8';
+            if (name.includes('akbank')) return '#dc2626';
+            if (name.includes('qnb') || name.includes('finans')) return '#1e3a8a';
+            if (name.includes('enpara')) return '#7c3aed';
+            if (name.includes('iş bankası') || name.includes('is bankasi')) return '#0f172a';
+            if (name.includes('kuveyt')) return '#059669';
+            if (name.includes('garanti')) return '#16a34a';
+            if (name.includes('ziraat')) return '#b91c1c';
+            if (name.includes('vakıf') || name.includes('vakif')) return '#d97706';
+            if (name.includes('halk')) return '#0284c7';
+            if (name.includes('deniz')) return '#0369a1';
+            if (name.includes('teb')) return '#0d9488';
 
-        function showToast(msg, type = 'success') {
-            const box = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            const colors = type === 'error' ? 'bg-rose-900 border-rose-500' : (type === 'info' ? 'bg-slate-900 border-sky-400' : 'bg-slate-900 border-emerald-500');
-            el.className = `${colors} text-white px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-semibold fade-in max-w-sm`;
-            el.textContent = msg;
-            box.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+            // Diğer bankalar için isme göre sabit renk üret
+            const palette = ['#2563eb', '#7c3aed', '#db2777', '#059669', '#d97706', '#0891b2', '#4f46e5'];
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            return palette[Math.abs(hash) % palette.length];
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 border-emerald-500 text-white',
+                error: 'bg-rose-950 border-rose-500 text-white',
+                info: 'bg-slate-800 border-sky-400 text-white'
+            };
+            toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs font-semibold flex items-center gap-2.5 fade-in max-w-sm`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
         }
 
         // --- 1. VERİ KALICILIĞI & FIREBASE BULUT SENKRONİZASYONU ---
@@ -886,11 +917,10 @@
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
             renderAll();
 
-            if (fbConfig && fbConfig.dbUrl && fbConfig.syncKey) {
+            if (fbConfig && fbConfig.syncKey) {
                 try {
-                    const cleanUrl = fbConfig.dbUrl.replace(/\/$/, '');
-                    const authParam = fbConfig.authToken ? `?auth=${encodeURIComponent(fbConfig.authToken)}` : '';
-                    const endpoint = `${cleanUrl}/kreditrack_users/${encodeURIComponent(fbConfig.syncKey)}.json${authParam}`;
+                    const cleanUrl = (fbConfig.dbUrl || DEFAULT_FIREBASE_CONFIG.dbUrl).replace(/\/$/, '');
+                    const endpoint = `${cleanUrl}/kreditrack_users/${encodeURIComponent(fbConfig.syncKey)}.json`;
                     const res = await fetch(endpoint, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
@@ -909,15 +939,14 @@
         }
 
         async function loadFromFirebase() {
-            if (!fbConfig || !fbConfig.dbUrl || !fbConfig.syncKey) return false;
+            if (!fbConfig || !fbConfig.syncKey) return false;
             try {
-                const cleanUrl = fbConfig.dbUrl.replace(/\/$/, '');
-                const authParam = fbConfig.authToken ? `?auth=${encodeURIComponent(fbConfig.authToken)}` : '';
-                const endpoint = `${cleanUrl}/kreditrack_users/${encodeURIComponent(fbConfig.syncKey)}.json${authParam}`;
+                const cleanUrl = (fbConfig.dbUrl || DEFAULT_FIREBASE_CONFIG.dbUrl).replace(/\/$/, '');
+                const endpoint = `${cleanUrl}/kreditrack_users/${encodeURIComponent(fbConfig.syncKey)}.json`;
                 const res = await fetch(endpoint);
                 if (res.ok) {
                     const cloudData = await res.json();
-                    if (cloudData && (cloudData.loans || cloudData.cards || cloudData.accounts)) {
+                    if (cloudData && (cloudData.loans || cloudData.cards || cloudData.accounts || cloudData.kmh || cloudData.expenses)) {
                         state = {
                             loans: cloudData.loans || [],
                             cards: cloudData.cards || [],
@@ -930,6 +959,8 @@
                         updateCloudStatusUI(true);
                         return true;
                     }
+                    // Bulutta henüz bu anahtar için kayıt yoksa bağlantıyı aktif işaretle
+                    updateCloudStatusUI(true);
                 }
             } catch (err) {
                 console.error('Firebase fetch error:', err);
@@ -940,56 +971,87 @@
         function updateCloudStatusUI(isConnected, customLabel = null) {
             const dot = document.getElementById('cloud-dot');
             const text = document.getElementById('cloud-status-text');
-            if (isConnected) {
+            if (isConnected && fbConfig && fbConfig.syncKey) {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                text.textContent = customLabel || 'Bulut Aktif (Firebase)';
+                text.textContent = customLabel || `Bulut Aktif (${fbConfig.syncKey})`;
             } else {
                 dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-                text.textContent = customLabel || 'Yerel Mod (Firebase Bağla)';
+                text.textContent = customLabel || 'Kişisel Kod Gir (Bulut)';
             }
         }
 
-        async function saveFirebaseConfig() {
-            const dbUrl = document.getElementById('fb-db-url').value.trim();
-            const syncKey = document.getElementById('fb-sync-key').value.trim();
-            const authToken = document.getElementById('fb-auth-token').value.trim();
+        function quickConnectKey(keyVal) {
+            document.getElementById('fb-sync-key').value = keyVal;
+            saveFirebaseConfig();
+        }
 
-            if (!dbUrl || !syncKey) {
-                showToast('Lütfen Firebase Database URL ve Kişisel Veri Kodu alanlarını doldurun.', 'error');
+        async function saveFirebaseConfig() {
+            const syncKey = document.getElementById('fb-sync-key').value.trim();
+
+            if (!syncKey) {
+                showToast('Lütfen Kişisel Veri Kodunuzu (örn: Kaya1) girin.', 'error');
                 return;
             }
 
-            fbConfig = { dbUrl, syncKey, authToken };
+            fbConfig = {
+                dbUrl: DEFAULT_FIREBASE_CONFIG.dbUrl,
+                apiKey: DEFAULT_FIREBASE_CONFIG.apiKey,
+                syncKey
+            };
             localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(fbConfig));
             closeAllModals();
 
             const pulled = await loadFromFirebase();
             if (pulled) {
                 renderAll();
-                showToast('Firebase bulut verileriniz başarıyla çekildi!');
+                showToast(`"${syncKey}" koduna ait bulut verileriniz yüklendi!`);
             } else {
                 await saveState();
-                showToast('Firebase bağlantısı kuruldu ve mevcut verileriniz buluta aktarıldı!');
+                showToast(`"${syncKey}" kodu bağlandı ve mevcut verileriniz buluta kaydedildi!`);
             }
         }
 
         function disconnectFirebase() {
             fbConfig = null;
             localStorage.removeItem(FIREBASE_CFG_KEY);
+            document.getElementById('fb-sync-key').value = '';
             updateCloudStatusUI(false);
             closeAllModals();
-            showToast('Firebase bağlantısı kesildi, yerel moda geçildi.', 'info');
+            showToast('Bulut oturumu kapatıldı, yerel moda geçildi.', 'info');
         }
 
         async function initApp() {
+            // Sabit sunucu alanlarını modal içinde doldur
+            document.getElementById('fb-db-url').value = DEFAULT_FIREBASE_CONFIG.dbUrl;
+            document.getElementById('fb-auth-token').value = DEFAULT_FIREBASE_CONFIG.apiKey;
+
+            // 1. Öncelik: URL parametresi (?key=Kaya1) ile otomatik giriş
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlKey = urlParams.get('key');
+
             const savedCfg = localStorage.getItem(FIREBASE_CFG_KEY);
-            if (savedCfg) {
+            if (urlKey) {
+                fbConfig = {
+                    dbUrl: DEFAULT_FIREBASE_CONFIG.dbUrl,
+                    apiKey: DEFAULT_FIREBASE_CONFIG.apiKey,
+                    syncKey: urlKey.trim()
+                };
+                localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(fbConfig));
+            } else if (savedCfg) {
                 try {
-                    fbConfig = JSON.parse(savedCfg);
-                    document.getElementById('fb-db-url').value = fbConfig.dbUrl || '';
-                    document.getElementById('fb-sync-key').value = fbConfig.syncKey || '';
-                    document.getElementById('fb-auth-token').value = fbConfig.authToken || '';
+                    const parsed = JSON.parse(savedCfg);
+                    if (parsed && parsed.syncKey) {
+                        fbConfig = {
+                            dbUrl: DEFAULT_FIREBASE_CONFIG.dbUrl,
+                            apiKey: DEFAULT_FIREBASE_CONFIG.apiKey,
+                            syncKey: parsed.syncKey
+                        };
+                    }
                 } catch (e) {}
+            }
+
+            if (fbConfig && fbConfig.syncKey) {
+                document.getElementById('fb-sync-key').value = fbConfig.syncKey;
             }
 
             const pulled = await loadFromFirebase();
