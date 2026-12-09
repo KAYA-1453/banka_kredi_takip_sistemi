@@ -827,13 +827,21 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Asgari Ödeme Oranı (%)</label>
-                    <select id="cc-min-rate" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition">
-                        <option value="auto">Otomatik (BDDK Kuralı: ≤50.000₺ %20, >50.000₺ %40)</option>
-                        <option value="20">%20 (Sabit Oran)</option>
-                        <option value="40">%40 (Sabit Oran)</option>
-                    </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Asgari Ödeme Oranı (%)</label>
+                        <select id="cc-min-rate" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition">
+                            <option value="auto">Otomatik (≤50B %20, >50B %40)</option>
+                            <option value="20">%20 (Sabit Oran)</option>
+                            <option value="40">%40 (Sabit Oran)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-800 mb-1.5">Manuel Asgari Ödeme (₺) <span class="text-[10px] font-normal text-slate-400">(Opsiyonel)</span></label>
+                        <input type="number" id="cc-custom-min" step="0.01" min="0" placeholder="Boşsa otomatik hesaplanır"
+                               class="w-full px-3.5 py-2.5 bg-amber-50/60 border border-amber-300 rounded-xl text-sm font-bold text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
@@ -998,12 +1006,12 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 5: KREDİ KARTI TEK ÇEKİM TOPLAMI GÜNCELLEME MODALI -->
+    <!-- MODAL 5: KREDİ KARTI TEK ÇEKİM & ASGARİ ÖDEME GÜNCELLEME MODALI -->
     <!-- ===================================================================== -->
     <div id="cc-single-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 space-y-4">
             <div class="flex items-center justify-between">
-                <h4 id="cc-single-title" class="text-base font-bold text-navy-900">Tek Çekim / Peşin Borç</h4>
+                <h4 id="cc-single-title" class="text-base font-bold text-navy-900">Kart Borcu & Asgari Ödeme</h4>
                 <button onclick="closeCardSingleModal()" class="text-slate-400 hover:text-slate-700">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
@@ -1015,6 +1023,12 @@
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Güncel Tek Çekim (Taksitsiz) Borç Tutarı (₺)</label>
                 <input type="number" id="cc-single-input" step="0.01" min="0" placeholder="0,00"
                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-purple-500">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-amber-800 mb-1.5">Asgari Ödeme Tutarı (₺) <span class="text-[10px] font-normal text-slate-400">(Boş bırakılırsa otomatik hesaplanır)</span></label>
+                <input type="number" id="cc-single-min-input" step="0.01" min="0" placeholder="Otomatik (%20 / %40)"
+                       class="w-full px-3.5 py-2.5 bg-amber-50/70 border border-amber-300 rounded-xl text-base font-bold text-amber-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
             </div>
 
             <div class="flex items-center gap-2 pt-2">
@@ -1377,7 +1391,7 @@
                         </div>
                         <div>
                             <p class="text-xs sm:text-sm font-bold text-navy-900" id="reconcile-file-label">Aylık Kredi Kartı Ekstresini Seçin (PDF)</p>
-                            <p class="text-[11px] text-slate-500">Kart limiti, kesim/son ödeme günü, dönem borcu ve harcamalar mevcut verilerinizle otomatik kıyaslanır.</p>
+                            <p class="text-[11px] text-slate-500">Kart limiti, kesim/son ödeme günü, dönem borcu, asgari ödeme ve harcamalar mevcut verilerinizle kıyaslanır.</p>
                         </div>
                     </div>
                     <span class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold shadow-sm shrink-0">
@@ -1465,7 +1479,7 @@
                     <label class="flex items-center gap-2.5 bg-purple-50 border border-purple-200 rounded-xl p-3 text-xs text-purple-950 cursor-pointer">
                         <input type="checkbox" id="reconcile-sync-statement-total" checked class="rounded text-purple-600 w-4 h-4">
                         <span>
-                            <strong>Dönem İçi Tek Çekim Toplamını Ekstreyle Eşitle:</strong> Seçili harcama farkları işlendikten sonra, ekstreden okunan net dönem borcu/tek çekim tutarına göre kart bakiyesini tam hizala.
+                            <strong>Dönem İçi Tek Çekim Toplamını Ekstreyle Eşitle:</strong> Seçili harcama farkları işlendikten sonra, ekstreden okunan net dönem borcu ve asgari ödeme bilgisine göre kart bakiyesini tam hizala.
                         </span>
                     </label>
                 </div>
@@ -1590,7 +1604,6 @@
             return loan;
         }
 
-        // Tüm verileri bellekte ve yerel depolamada sıfırla (Bulut pasifken kullanılır)
         function wipeAllLocalData() {
             loans = [];
             kmhAccounts = [];
@@ -1610,7 +1623,6 @@
         window.addEventListener('DOMContentLoaded', async () => {
             loadCloudConfig();
 
-            // Bulut pasif ise tüm veriler sıfırlanır; bulut aktif olduğunda veriler gelir
             if (!cloudConfig) {
                 wipeAllLocalData();
                 renderApp();
@@ -1982,9 +1994,17 @@
             } else {
                 minRatePercent = limit > 50000 ? 40 : 20;
             }
-            const minPaymentDue = currentStatementDue > 0
-                ? Number((currentStatementDue * (minRatePercent / 100)).toFixed(2))
-                : 0;
+
+            let minPaymentDue = 0;
+            let isCustomMin = false;
+            if (currentStatementDue > 0) {
+                if (card.customMinPayment !== undefined && card.customMinPayment !== null && Number(card.customMinPayment) > 0) {
+                    minPaymentDue = Number(card.customMinPayment);
+                    isCustomMin = true;
+                } else {
+                    minPaymentDue = Number((currentStatementDue * (minRatePercent / 100)).toFixed(2));
+                }
+            }
 
             return {
                 limit,
@@ -1996,6 +2016,7 @@
                 currentStatementDue: Number(currentStatementDue.toFixed(2)),
                 minRatePercent,
                 minPaymentDue,
+                isCustomMin,
                 availableLimit: Number(availableLimit.toFixed(2))
             };
         }
@@ -3232,9 +3253,10 @@
                     <div class="text-left sm:text-right">
                         <span class="text-[11px] text-slate-400 block">Bu Ay Dönem Borcu</span>
                         <span class="text-lg font-extrabold text-purple-700">${formatCurrency(summary.currentStatementDue)}</span>
-                        <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full inline-block mt-1">
-                            Asgari (%${summary.minRatePercent}): ${formatCurrency(summary.minPaymentDue)}
-                        </span>
+                        <button type="button" onclick="openCardSingleModal('${card.id}')" title="Asgari ödeme tutarını düzenlemek için tıklayın" class="text-[11px] font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 mt-1 transition">
+                            <span>Asgari (${summary.isCustomMin ? 'Ekstre' : '%' + summary.minRatePercent}): ${formatCurrency(summary.minPaymentDue)}</span>
+                            <i class="fa-solid fa-pen text-[9px] opacity-70"></i>
+                        </button>
                     </div>
                 </div>
 
@@ -3243,9 +3265,9 @@
                         <span class="text-[10px] text-slate-400 block">Toplam Kart Borcu</span>
                         <span class="font-bold text-rose-600">${formatCurrency(summary.totalCardDebt)}</span>
                     </div>
-                    <div>
-                        <span class="text-[10px] text-slate-400 block">Asgari Ödeme (%${summary.minRatePercent})</span>
-                        <span class="font-bold text-amber-700">${formatCurrency(summary.minPaymentDue)}</span>
+                    <div onclick="openCardSingleModal('${card.id}')" class="cursor-pointer bg-amber-50/90 hover:bg-amber-100 border border-amber-200/80 rounded-lg px-2 py-1 -my-1 transition" title="Asgari ödemeyi düzenle">
+                        <span class="text-[10px] text-amber-800 font-semibold block">Asgari Ödeme (${summary.isCustomMin ? 'Özel' : '%' + summary.minRatePercent})</span>
+                        <span class="font-extrabold text-amber-900">${formatCurrency(summary.minPaymentDue)}</span>
                     </div>
                     <div>
                         <span class="text-[10px] text-slate-400 block">Tek Çekim / Peşin</span>
@@ -3286,7 +3308,7 @@
                             <span>Ekstre PDF</span>
                         </button>
                         <button onclick="openCardSingleModal('${card.id}')" class="bg-slate-100 hover:bg-slate-200 text-navy-900 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
-                            Toplamı Düzenle
+                            Borç / Asgari Düzenle
                         </button>
                         ${summary.currentStatementDue > 0 ? `
                         <button onclick="payCardStatement('${card.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">
@@ -3943,6 +3965,7 @@
             document.getElementById('cc-cutoff-day').value = '29';
             document.getElementById('cc-due-day').value = '9';
             document.getElementById('cc-min-rate').value = 'auto';
+            document.getElementById('cc-custom-min').value = '';
             document.getElementById('cc-modal-title').innerHTML = '<i class="fa-solid fa-credit-card text-purple-400"></i><span>Yeni Kredi Kartı Ekle</span>';
             document.getElementById('cc-modal').classList.remove('hidden');
         }
@@ -3971,6 +3994,10 @@
             const cutoffDay = parseInt(document.getElementById('cc-cutoff-day').value) || 15;
             const dueDay = parseInt(document.getElementById('cc-due-day').value) || 25;
             const minRateMode = document.getElementById('cc-min-rate').value || 'auto';
+            const customMinRaw = document.getElementById('cc-custom-min').value.trim();
+            const customMinPayment = customMinRaw !== '' && !isNaN(parseFloat(customMinRaw)) && parseFloat(customMinRaw) > 0
+                ? Number(parseFloat(customMinRaw).toFixed(2))
+                : null;
 
             if (id) {
                 const idx = creditCards.findIndex(c => c.id === id);
@@ -3985,7 +4012,8 @@
                         singleDebt,
                         cutoffDay,
                         dueDay,
-                        minRateMode
+                        minRateMode,
+                        customMinPayment
                     };
                 }
                 showToast('Kredi kartı bilgileri güncellendi.', 'success');
@@ -4001,6 +4029,7 @@
                     cutoffDay,
                     dueDay,
                     minRateMode,
+                    customMinPayment,
                     recentSpends: [],
                     installments: []
                 });
@@ -4028,6 +4057,7 @@
             document.getElementById('cc-cutoff-day').value = card.cutoffDay;
             document.getElementById('cc-due-day').value = card.dueDay;
             document.getElementById('cc-min-rate').value = card.minRateMode || 'auto';
+            document.getElementById('cc-custom-min').value = card.customMinPayment || '';
 
             document.getElementById('cc-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-purple-400"></i><span>Kredi Kartı Düzenle</span>';
             document.getElementById('cc-modal').classList.remove('hidden');
@@ -4101,6 +4131,7 @@
             });
 
             card.singleDebt = Number(((Number(card.singleDebt) || 0) + amount).toFixed(2));
+            card.customMinPayment = null;
 
             saveCardsToStorage();
             closeCardQuickSpendModal();
@@ -4116,6 +4147,7 @@
             if (spend) {
                 card.singleDebt = Math.max(0, Number(((Number(card.singleDebt) || 0) - spend.amount).toFixed(2)));
                 card.recentSpends = card.recentSpends.filter(s => s.id !== spendId);
+                card.customMinPayment = null;
                 saveCardsToStorage();
                 renderApp();
                 showToast(`"${spend.description}" harcaması silindi ve borçtan düşüldü.`, 'info');
@@ -4180,6 +4212,7 @@
                 paidMonths,
                 startDate
             });
+            card.customMinPayment = null;
 
             saveCardsToStorage();
             closeCardInstModal();
@@ -4195,6 +4228,7 @@
 
             if (inst.paidMonths < inst.totalMonths) {
                 inst.paidMonths += 1;
+                card.customMinPayment = null;
                 saveCardsToStorage();
                 renderApp();
                 showToast(`"${inst.description}" için 1 taksit ödendi (${inst.paidMonths}/${inst.totalMonths}).`, 'success');
@@ -4205,6 +4239,7 @@
             const card = creditCards.find(c => c.id === cardId);
             if (!card || !Array.isArray(card.installments)) return;
             card.installments = card.installments.filter(i => i.id !== instId);
+            card.customMinPayment = null;
             saveCardsToStorage();
             renderApp();
             showToast('Taksitli harcama kaydı kaldırıldı.', 'info');
@@ -4216,6 +4251,7 @@
 
             card.singleDebt = 0;
             card.recentSpends = [];
+            card.customMinPayment = null;
             if (Array.isArray(card.installments)) {
                 card.installments.forEach(inst => {
                     if (inst.paidMonths < inst.totalMonths) {
@@ -4233,10 +4269,12 @@
             const card = creditCards.find(c => c.id === cardId);
             if (!card) return;
 
+            const sum = calculateCardSummary(card);
             document.getElementById('cc-single-card-id').value = card.id;
             document.getElementById('cc-single-title').textContent = `${card.bankName} - ${card.cardName}`;
-            document.getElementById('cc-single-subtitle').textContent = `Mevcut Tek Çekim Borç: ${formatCurrency(card.singleDebt)}`;
+            document.getElementById('cc-single-subtitle').textContent = `Dönem Borcu: ${formatCurrency(sum.currentStatementDue)} • Mevcut Asgari: ${formatCurrency(sum.minPaymentDue)}`;
             document.getElementById('cc-single-input').value = card.singleDebt || 0;
+            document.getElementById('cc-single-min-input').value = card.customMinPayment || '';
             document.getElementById('cc-single-modal').classList.remove('hidden');
         }
 
@@ -4247,6 +4285,7 @@
         function saveCardSingleDebt() {
             const cardId = document.getElementById('cc-single-card-id').value;
             const amount = parseFloat(document.getElementById('cc-single-input').value);
+            const minRaw = document.getElementById('cc-single-min-input').value.trim();
             const card = creditCards.find(c => c.id === cardId);
 
             if (!card || isNaN(amount) || amount < 0) {
@@ -4255,10 +4294,16 @@
             }
 
             card.singleDebt = Number(amount.toFixed(2));
+            if (minRaw !== '' && !isNaN(parseFloat(minRaw)) && parseFloat(minRaw) >= 0) {
+                card.customMinPayment = Number(parseFloat(minRaw).toFixed(2));
+            } else {
+                card.customMinPayment = null;
+            }
+
             saveCardsToStorage();
             closeCardSingleModal();
             renderApp();
-            showToast(`${card.cardName} tek çekim borcu güncellendi.`, 'success');
+            showToast(`${card.cardName} borç ve asgari ödeme bilgisi güncellendi.`, 'success');
         }
 
         // =====================================================================
@@ -5009,13 +5054,26 @@
                 const diffDebt = Math.abs(summary.currentStatementDue - extractedMeta.statementDebt);
                 metaRows.push({
                     key: 'statementInfo',
-                    label: 'Dönem Ekstre Borcu (Bilgi)',
+                    label: 'Dönem Ekstre Borcu',
                     currentDisplay: formatCurrency(summary.currentStatementDue),
                     pdfDisplay: formatCurrency(extractedMeta.statementDebt),
                     rawPdfVal: extractedMeta.statementDebt,
                     isDifferent: diffDebt > 1,
                     checked: false,
                     readOnlyInfo: true
+                });
+            }
+
+            if (extractedMeta.minPayment !== null) {
+                const diffMin = Math.abs(summary.minPaymentDue - extractedMeta.minPayment);
+                metaRows.push({
+                    key: 'minPayment',
+                    label: 'Asgari Ödeme Tutarı',
+                    currentDisplay: `${formatCurrency(summary.minPaymentDue)} (%${summary.minRatePercent})`,
+                    pdfDisplay: formatCurrency(extractedMeta.minPayment),
+                    rawPdfVal: extractedMeta.minPayment,
+                    isDifferent: diffMin > 1,
+                    checked: diffMin > 1
                 });
             }
 
@@ -5145,7 +5203,7 @@
 
             const metaTbody = document.getElementById('reconcile-meta-tbody');
             if (metaRows.length === 0) {
-                metaTbody.innerHTML = '<tr><td colspan="5" class="py-3 px-3 text-center text-slate-400">PDF üst bilgisinden otomatik limit/tarih alanı yakalanamadı.</td></tr>';
+                metaTbody.innerHTML = '<tr><td colspan="5" class="py-3 px-3 text-center text-slate-400">PDF üst bilgisinden otomatik limit/tarih/asgari alanı yakalanamadı.</td></tr>';
             } else {
                 metaTbody.innerHTML = metaRows.map((row, idx) => `
                     <tr class="${row.isDifferent ? 'bg-amber-50/40' : ''}">
@@ -5270,6 +5328,7 @@
                 if (row.key === 'limit') card.limit = Number(row.rawPdfVal);
                 if (row.key === 'cutoffDay') card.cutoffDay = Number(row.rawPdfVal);
                 if (row.key === 'dueDay') card.dueDay = Number(row.rawPdfVal);
+                if (row.key === 'minPayment') card.customMinPayment = Number(row.rawPdfVal);
                 updatedMetaCount++;
             });
 
@@ -5336,10 +5395,14 @@
 
             const shouldSyncStatement = document.getElementById('reconcile-sync-statement-total').checked;
             const pdfStatementDebt = currentReconcileState.extractedMeta.statementDebt;
+            const pdfMinPayment = currentReconcileState.extractedMeta.minPayment;
             if (shouldSyncStatement && pdfStatementDebt !== null && pdfStatementDebt >= 0) {
                 const currentSummary = calculateCardSummary(card);
                 const netSingle = Math.max(0, Number((pdfStatementDebt - currentSummary.currentMonthInstallmentsTotal).toFixed(2)));
                 card.singleDebt = netSingle;
+                if (pdfMinPayment !== null && pdfMinPayment >= 0) {
+                    card.customMinPayment = Number(pdfMinPayment.toFixed(2));
+                }
             }
 
             saveCardsToStorage();
@@ -5347,7 +5410,7 @@
             renderApp();
 
             showToast(
-                `Mutabakat tamamlandı: ${updatedMetaCount} kart bilgisi, +${addedCount} eksik eklendi, ${updatedTxCount} güncellendi, -${deletedCount} fazla silindi.`,
+                `Mutabakat tamamlandı: ${updatedMetaCount} kart/asgari bilgisi, +${addedCount} eksik eklendi, ${updatedTxCount} güncellendi, -${deletedCount} fazla silindi.`,
                 'success'
             );
         }
