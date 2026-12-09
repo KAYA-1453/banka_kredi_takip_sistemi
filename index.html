@@ -595,6 +595,63 @@
         </form>
     </div>
 
+    <!-- 0.5 Banka Bilgileri Düzenleme (Edit) Modalı -->
+    <div id="modal-edit-bank" class="modal-box fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 hidden">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </div>
+                <h3 class="font-bold text-base text-slate-900">Banka Bilgilerini Güncelle</h3>
+            </div>
+            <button onclick="closeAllModals()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <form onsubmit="updateBank(event)" class="space-y-3.5 text-xs">
+            <input type="hidden" id="edit-bank-id">
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Banka Adı *</label>
+                <input type="text" id="edit-bank-name" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5 font-semibold text-slate-900">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Şube Adı / Kodu</label>
+                    <input type="text" id="edit-bank-branch" placeholder="Örn: Kadıköy Şubesi" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Müşteri Numarası</label>
+                    <input type="text" id="edit-bank-customer-no" placeholder="Örn: 14539876" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono">
+                </div>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Banka Notu / İletişim</label>
+                <input type="text" id="edit-bank-note" placeholder="Örn: Maaş bankası, müşteri temsilcisi..." class="w-full border border-slate-300 rounded-lg px-3 py-2">
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeAllModals()" class="px-4 py-2 border border-slate-300 rounded-lg font-medium">İptal</button>
+                <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold">Değişiklikleri Kaydet</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 0.6 Ürün Detay & Düzenleme Modalı (IBAN, Kart, KMH, Kredi) -->
+    <div id="modal-item-detail" class="modal-box fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 hidden">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+            <div class="flex items-center gap-3">
+                <div id="detail-modal-icon" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <i data-lucide="info" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="detail-modal-title" class="font-bold text-base text-slate-900">Detaylar</h3>
+                    <p id="detail-modal-sub" class="text-[11px] text-slate-500">Bilgileri görüntüleyin ve güncelleyin</p>
+                </div>
+            </div>
+            <button onclick="closeAllModals()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+        </div>
+        <div id="detail-modal-body" class="space-y-4 text-xs">
+            <!-- Dinamik Detay ve Düzenleme Formu -->
+        </div>
+    </div>
+
     <!-- 1. Firebase Bulut Bağlantı Ayarları Modalı (Basitleştirilmiş Kişisel Kod Girişi) -->
     <div id="modal-firebase" class="modal-box fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 hidden">
         <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
