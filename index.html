@@ -59,84 +59,80 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">KrediTrack</h1>
-                            <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">TR Finans</span>
+                            <h1 class="text-xl font-extrabold tracking-tight text-slate-900">KrediTrack</h1>
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 rounded-md">TR Finans</span>
                         </div>
-                        <p class="text-xs text-slate-500">Kredi, Kredi Kartı, Ek Hesap, Günlük Harcama & PDF Ekstre Mutabakat Sistemi</p>
+                        <p class="text-xs text-slate-500">Banka Bazlı Kredi, Kredi Kartı, Ek Hesap & PDF Ekstre Mutabakat Sistemi</p>
                     </div>
                 </div>
 
+                <!-- Örnek Veri Yükle -->
                 <div class="flex items-center gap-2">
-                    <button onclick="loadSampleData()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition shadow-2xs">
+                    <button onclick="loadSampleData()" class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-2xs transition">
                         Örnek Veri Yükle
                     </button>
                 </div>
             </div>
 
-            <!-- Renkli Hızlı Aksiyon Butonları Barı -->
+            <!-- Hızlı Aksiyon Butonları Barı -->
             <div class="flex flex-wrap items-center gap-2">
-                <!-- Bulut Durumu / Firebase Hızlı Kod Bağlantısı -->
-                <button onclick="openModal('modal-firebase')" id="cloud-status-btn" class="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition">
+                <!-- Firebase Bulut Durum Butonu -->
+                <button onclick="openModal('modal-firebase')" id="cloud-status-btn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 shadow-xs transition">
                     <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <i data-lucide="cloud" class="w-3.5 h-3.5 text-emerald-400"></i>
                     <span id="cloud-status-text">Kişisel Kod Gir (Bulut)</span>
                 </button>
 
-                <!-- Bugüne Eşitle -->
-                <button onclick="syncToToday()" class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <button onclick="syncToToday()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-teal-600"></i>
                     <span>Bugüne Eşitle</span>
                 </button>
 
-                <!-- Excel -->
-                <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
-                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
                     <span>Excel</span>
                 </button>
 
-                <!-- Yedekle -->
-                <button onclick="downloadJsonBackup()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <button onclick="downloadJsonBackup()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-blue-600"></i>
                     <span>Yedekle</span>
                 </button>
 
-                <!-- Yükle -->
-                <label class="px-3.5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer transition">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs cursor-pointer transition">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-600"></i>
                     <span>Yükle</span>
                     <input type="file" accept=".json" onchange="restoreJsonBackup(event)" class="hidden">
                 </label>
 
                 <div class="h-5 w-px bg-slate-300 mx-1 hidden sm:block"></div>
 
-                <!-- 1. ADIM: BANKA EKLE -->
-                <button onclick="openModal('modal-add-bank')" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-950 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition ring-2 ring-slate-900/10">
-                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-amber-400"></i>
+                <!-- 1. Adım: Banka Ekle -->
+                <button onclick="openModal('modal-add-bank')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
                     <span>1. Banka Ekle</span>
                 </button>
 
-                <!-- 2. ADIM: BANKA ALTINA ÜRÜN EKLEME -->
-                <button onclick="openAddForBank('modal-add-account')" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                <!-- 2. Adım: Banka Seçerek Altına Ekle -->
+                <button onclick="openAddForBank('modal-add-account')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
                     <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
                     <span>IBAN / Hesap</span>
                 </button>
 
-                <button onclick="openAddForBank('modal-add-card')" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                <button onclick="openAddForBank('modal-add-card')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
                     <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
                     <span>Kart Ekle</span>
                 </button>
 
-                <button onclick="openAddForBank('modal-add-kmh')" class="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                <button onclick="openAddForBank('modal-add-kmh')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
                     <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
                     <span>KMH Ekle</span>
                 </button>
 
-                <button onclick="openAddForBank('modal-add-loan')" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                <button onclick="openAddForBank('modal-add-loan')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span>Kredi Ekle</span>
                 </button>
 
-                <button onclick="openModal('modal-add-expense')" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                <button onclick="openModal('modal-add-expense')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
                     <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
                     <span>Günlük Harcama</span>
                 </button>
@@ -922,6 +918,7 @@
         let activeSyncKey = '';
         let parsedPdfRows = [];
         let donutChartInstance = null;
+        let expandedBankIds = new Set(); // Açık olan banka akordeonlarının ID listesi
 
         // Banka Renkleri ve Kısa Kodları
         const BANK_COLORS = {
@@ -1003,6 +1000,7 @@
         function updateCloudStatusUI(isConnected) {
             const dot = document.getElementById('cloud-dot');
             const text = document.getElementById('cloud-status-text');
+            if (!dot || !text) return;
             if (isConnected && activeSyncKey) {
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
                 text.textContent = `Bulut Aktif (${activeSyncKey})`;
@@ -1180,8 +1178,366 @@
             const bank = state.banks.find(b => b.id === bankId);
             if (!bank) return;
             state.banks = state.banks.filter(b => b.id !== bankId);
+            expandedBankIds.delete(bankId);
             saveState();
             showToast(`${bank.name} banka kartı listeden kaldırıldı.`, 'info');
+        }
+
+        function toggleBankAccordion(bankId) {
+            if (expandedBankIds.has(bankId)) {
+                expandedBankIds.delete(bankId);
+            } else {
+                expandedBankIds.add(bankId);
+            }
+            renderBanksMaster();
+            lucide.createIcons();
+        }
+
+        function expandAllBanks(expand = true) {
+            if (expand) {
+                state.banks.forEach(b => expandedBankIds.add(b.id));
+            } else {
+                expandedBankIds.clear();
+            }
+            renderBanksMaster();
+            lucide.createIcons();
+        }
+
+        function openEditBankModal(bankId, event) {
+            if (event) event.stopPropagation();
+            const bank = state.banks.find(b => b.id === bankId);
+            if (!bank) return;
+
+            openModal('modal-edit-bank');
+            document.getElementById('edit-bank-id').value = bank.id;
+            document.getElementById('edit-bank-name').value = bank.name;
+            document.getElementById('edit-bank-branch').value = bank.branch || '';
+            document.getElementById('edit-bank-customer-no').value = bank.customerNo || '';
+            document.getElementById('edit-bank-note').value = bank.note || '';
+        }
+
+        function updateBank(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-bank-id').value;
+            const bank = state.banks.find(b => b.id === id);
+            if (!bank) return;
+
+            const oldName = bank.name;
+            const newName = document.getElementById('edit-bank-name').value.trim();
+            if (!newName) return;
+
+            bank.name = newName;
+            bank.branch = document.getElementById('edit-bank-branch').value.trim();
+            bank.customerNo = document.getElementById('edit-bank-customer-no').value.trim();
+            bank.note = document.getElementById('edit-bank-note').value.trim();
+
+            // Banka adı değiştiyse bağlı hesap, kart, KMH ve kredilerin banka adını da otomatik güncelle
+            if (oldName.toLowerCase() !== newName.toLowerCase()) {
+                state.accounts.forEach(a => { if (a.bank.toLowerCase() === oldName.toLowerCase()) a.bank = newName; });
+                state.cards.forEach(c => { if (c.bank.toLowerCase() === oldName.toLowerCase()) c.bank = newName; });
+                state.kmh.forEach(k => { if (k.bank.toLowerCase() === oldName.toLowerCase()) k.bank = newName; });
+                state.loans.forEach(l => { if (l.bank.toLowerCase() === oldName.toLowerCase()) l.bank = newName; });
+            }
+
+            closeAllModals();
+            saveState();
+            showToast(`${newName} banka bilgileri güncellendi.`);
+        }
+
+        // --- ÜRÜN DETAY VE DÜZENLEME MODALI ---
+        function openItemDetailModal(kind, itemId) {
+            const body = document.getElementById('detail-modal-body');
+            const titleEl = document.getElementById('detail-modal-title');
+            const subEl = document.getElementById('detail-modal-sub');
+            const iconBox = document.getElementById('detail-modal-icon');
+
+            if (kind === 'account') {
+                const item = state.accounts.find(a => a.id === itemId);
+                if (!item) return;
+                openModal('modal-item-detail');
+                iconBox.className = 'w-9 h-9 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center';
+                iconBox.innerHTML = '<i data-lucide="landmark" class="w-5 h-5"></i>';
+                titleEl.textContent = `${item.bank} - ${item.name}`;
+                subEl.textContent = 'Vadesiz Hesap / IBAN Detayları ve Güncelleme';
+
+                body.innerHTML = `
+                    <div class="p-3.5 bg-indigo-50/60 border border-indigo-100 rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase text-indigo-600 block">Güncel Bakiye</span>
+                            <strong class="text-lg font-extrabold text-emerald-700">${formatTL(item.balance)}</strong>
+                        </div>
+                        <button type="button" onclick="copyIban('${item.iban}')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold flex items-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> IBAN Kopyala
+                        </button>
+                    </div>
+                    <form onsubmit="saveEditedItem(event, 'account', '${item.id}')" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Banka</label>
+                                <input type="text" id="det-acc-bank" value="${item.bank}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Hesap Adı</label>
+                                <input type="text" id="det-acc-name" value="${item.name}" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">IBAN Numarası</label>
+                            <input type="text" id="det-acc-iban" value="${item.iban}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-mono uppercase">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Bakiye (₺)</label>
+                            <input type="number" step="0.01" id="det-acc-balance" value="${item.balance}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold">
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                            <button type="button" onclick="deleteAccount('${item.id}'); closeAllModals();" class="text-rose-600 hover:underline font-bold">Hesabı Sil</button>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="closeAllModals()" class="px-4 py-2 border border-slate-300 rounded-lg font-medium">Kapat</button>
+                                <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold">Güncelle</button>
+                            </div>
+                        </div>
+                    </form>
+                `;
+            } else if (kind === 'card') {
+                const item = state.cards.find(c => c.id === itemId);
+                if (!item) return;
+                openModal('modal-item-detail');
+                iconBox.className = 'w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center';
+                iconBox.innerHTML = '<i data-lucide="credit-card" class="w-5 h-5"></i>';
+                titleEl.textContent = `${item.bank} - ${item.name}`;
+                subEl.textContent = 'Kredi Kartı Limit, Borç ve Ekstre Detayları';
+
+                const avail = Math.max(0, item.limit - item.debt);
+                const minPay = item.debt * ((item.minRate || 40) / 100);
+
+                body.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2 p-3 bg-purple-50/70 border border-purple-100 rounded-xl text-center">
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Güncel Borç</span>
+                            <strong class="text-sm font-extrabold text-purple-700">${formatTL(item.debt)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Asgari Ödeme</span>
+                            <strong class="text-sm font-bold text-amber-600">${formatTL(minPay)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Kalan Limit</span>
+                            <strong class="text-sm font-bold text-emerald-600">${formatTL(avail)}</strong>
+                        </div>
+                    </div>
+                    <form onsubmit="saveEditedItem(event, 'card', '${item.id}')" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Banka</label>
+                                <input type="text" id="det-card-bank" value="${item.bank}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Kart Adı</label>
+                                <input type="text" id="det-card-name" value="${item.name}" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Toplam Limit (₺)</label>
+                                <input type="number" step="0.01" id="det-card-limit" value="${item.limit}" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Güncel Ekstre Borcu (₺)</label>
+                                <input type="number" step="0.01" id="det-card-debt" value="${item.debt}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-purple-700">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Asgari (%)</label>
+                                <input type="number" id="det-card-min" value="${item.minRate || 40}" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Hesap Kesim</label>
+                                <input type="number" min="1" max="31" id="det-card-cutoff" value="${item.cutoffDay}" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Son Ödeme</label>
+                                <input type="number" min="1" max="31" id="det-card-due" value="${item.dueDay}" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                            <button type="button" onclick="deleteCard('${item.id}'); closeAllModals();" class="text-rose-600 hover:underline font-bold">Kartı Sil</button>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="closeAllModals()" class="px-4 py-2 border border-slate-300 rounded-lg font-medium">Kapat</button>
+                                <button type="submit" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold">Kartı Güncelle</button>
+                            </div>
+                        </div>
+                    </form>
+                `;
+            } else if (kind === 'kmh') {
+                const item = state.kmh.find(k => k.id === itemId);
+                if (!item) return;
+                openModal('modal-item-detail');
+                iconBox.className = 'w-9 h-9 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center';
+                iconBox.innerHTML = '<i data-lucide="wallet" class="w-5 h-5"></i>';
+                titleEl.textContent = `${item.bank} - ${item.name}`;
+                subEl.textContent = 'KMH (Ek Hesap) Limit ve Faiz Detayları';
+
+                const monthlyEst = ((item.used * item.rate) / 100) * 1.30;
+                const avail = Math.max(0, item.limit - item.used);
+
+                body.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2 p-3 bg-sky-50/70 border border-sky-100 rounded-xl text-center">
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Kullanılan</span>
+                            <strong class="text-sm font-extrabold text-sky-700">${formatTL(item.used)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Boş Limit</span>
+                            <strong class="text-sm font-bold text-emerald-600">${formatTL(avail)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Aylık Faiz+Vergi</span>
+                            <strong class="text-sm font-bold text-rose-600">${formatTL(monthlyEst)}</strong>
+                        </div>
+                    </div>
+                    <form onsubmit="saveEditedItem(event, 'kmh', '${item.id}')" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Banka</label>
+                                <input type="text" id="det-kmh-bank" value="${item.bank}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Hesap Etiketi</label>
+                                <input type="text" id="det-kmh-name" value="${item.name}" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">KMH Limiti (₺)</label>
+                                <input type="number" step="0.01" id="det-kmh-limit" value="${item.limit}" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Kullanılan (₺)</label>
+                                <input type="number" step="0.01" id="det-kmh-used" value="${item.used}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-bold text-sky-700">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-slate-700 mb-1">Faiz (%)</label>
+                                <input type="number" step="0.01" id="det-kmh-rate" value="${item.rate}" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                            <button type="button" onclick="deleteKmh('${item.id}'); closeAllModals();" class="text-rose-600 hover:underline font-bold">KMH Sil</button>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="closeAllModals()" class="px-4 py-2 border border-slate-300 rounded-lg font-medium">Kapat</button>
+                                <button type="submit" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-bold">KMH Güncelle</button>
+                            </div>
+                        </div>
+                    </form>
+                `;
+            } else if (kind === 'loan') {
+                const item = state.loans.find(l => l.id === itemId);
+                if (!item) return;
+                openModal('modal-item-detail');
+                iconBox.className = 'w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center';
+                iconBox.innerHTML = '<i data-lucide="banknote" class="w-5 h-5"></i>';
+                titleEl.textContent = `${item.bank} - ${item.type}`;
+                subEl.textContent = 'Kredi Özeti, Taksit Ödeme ve Düzenleme';
+
+                const paidCnt = item.schedule.filter(s => s.paid).length;
+                const unpaid = item.schedule.filter(s => !s.paid);
+                const remDebt = unpaid.reduce((s, i) => s + i.amount, 0);
+                const nextInst = unpaid[0];
+
+                body.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2 p-3 bg-emerald-50/70 border border-emerald-100 rounded-xl text-center">
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Kalan Borç</span>
+                            <strong class="text-sm font-extrabold text-rose-600">${formatTL(remDebt)}</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Aylık Taksit</span>
+                            <strong class="text-sm font-bold text-slate-900">${nextInst ? formatTL(nextInst.amount) : 'Bitti'}</strong>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block">Ödenen Taksit</span>
+                            <strong class="text-sm font-bold text-emerald-700">${paidCnt} / ${item.schedule.length}</strong>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        ${nextInst ? `
+                            <button type="button" onclick="payOneInstallment('${item.id}'); openItemDetailModal('loan', '${item.id}');" class="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold flex items-center justify-center gap-1.5">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i> 1 Taksit Öde (${formatDateTR(nextInst.dueDate)})
+                            </button>
+                        ` : ''}
+                        <button type="button" onclick="openLoanPlanModal('${item.id}')" class="flex-1 py-2 px-3 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-bold flex items-center justify-center gap-1.5">
+                            <i data-lucide="list-checks" class="w-4 h-4"></i> Tüm Ödeme Planını Aç
+                        </button>
+                    </div>
+
+                    <form onsubmit="saveEditedItem(event, 'loan', '${item.id}')" class="space-y-3 pt-2 border-t border-slate-100">
+                        <p class="font-bold text-slate-700">Kredi Temel Bilgilerini Güncelle:</p>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-slate-600 mb-1">Banka</label>
+                                <input type="text" id="det-loan-bank" value="${item.bank}" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-slate-600 mb-1">Kredi Türü</label>
+                                <input type="text" id="det-loan-type" value="${item.type}" required class="w-full border border-slate-300 rounded-lg px-3 py-2">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                            <button type="button" onclick="deleteLoan('${item.id}'); closeAllModals();" class="text-rose-600 hover:underline font-bold">Krediyi Sil</button>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="closeAllModals()" class="px-4 py-2 border border-slate-300 rounded-lg font-medium">Kapat</button>
+                                <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold">Bilgileri Kaydet</button>
+                            </div>
+                        </div>
+                    </form>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function saveEditedItem(e, kind, itemId) {
+            e.preventDefault();
+            if (kind === 'account') {
+                const item = state.accounts.find(a => a.id === itemId);
+                if (item) {
+                    item.bank = document.getElementById('det-acc-bank').value.trim();
+                    item.name = document.getElementById('det-acc-name').value.trim();
+                    item.iban = document.getElementById('det-acc-iban').value.trim().toUpperCase();
+                    item.balance = parseFloat(document.getElementById('det-acc-balance').value) || 0;
+                }
+            } else if (kind === 'card') {
+                const item = state.cards.find(c => c.id === itemId);
+                if (item) {
+                    item.bank = document.getElementById('det-card-bank').value.trim();
+                    item.name = document.getElementById('det-card-name').value.trim();
+                    item.limit = parseFloat(document.getElementById('det-card-limit').value) || 0;
+                    item.debt = parseFloat(document.getElementById('det-card-debt').value) || 0;
+                    item.minRate = parseFloat(document.getElementById('det-card-min').value) || 40;
+                    item.cutoffDay = parseInt(document.getElementById('det-card-cutoff').value) || 15;
+                    item.dueDay = parseInt(document.getElementById('det-card-due').value) || 25;
+                }
+            } else if (kind === 'kmh') {
+                const item = state.kmh.find(k => k.id === itemId);
+                if (item) {
+                    item.bank = document.getElementById('det-kmh-bank').value.trim();
+                    item.name = document.getElementById('det-kmh-name').value.trim();
+                    item.limit = parseFloat(document.getElementById('det-kmh-limit').value) || 0;
+                    item.used = parseFloat(document.getElementById('det-kmh-used').value) || 0;
+                    item.rate = parseFloat(document.getElementById('det-kmh-rate').value) || 5.0;
+                }
+            } else if (kind === 'loan') {
+                const item = state.loans.find(l => l.id === itemId);
+                if (item) {
+                    item.bank = document.getElementById('det-loan-bank').value.trim();
+                    item.type = document.getElementById('det-loan-type').value.trim();
+                }
+            }
+
+            ensureBanksFromExistingData();
+            closeAllModals();
+            saveState();
+            showToast('Kayıt başarıyla güncellendi!');
         }
 
         function populateBankDropdowns(preselectedBankName = null) {
@@ -1242,7 +1598,17 @@
                 return;
             }
 
-            container.innerHTML = state.banks.map(bank => {
+            const toolbarHtml = `
+                <div class="flex items-center justify-between px-1">
+                    <span class="text-xs font-semibold text-slate-500">Detaylarını görmek için banka satırına tıklayın (${state.banks.length} banka)</span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="expandAllBanks(true)" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 bg-white border border-slate-200 rounded-lg">Tümünü Aç</button>
+                        <button onclick="expandAllBanks(false)" class="text-[11px] font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 bg-white border border-slate-200 rounded-lg">Tümünü Kapat</button>
+                    </div>
+                </div>
+            `;
+
+            const banksHtml = state.banks.map(bank => {
                 const bankAccounts = state.accounts.filter(a => a.bank.toLowerCase() === bank.name.toLowerCase());
                 const bankCards = state.cards.filter(c => c.bank.toLowerCase() === bank.name.toLowerCase());
                 const bankKmh = state.kmh.filter(k => k.bank.toLowerCase() === bank.name.toLowerCase());
@@ -1257,11 +1623,12 @@
                 const color = getBankColor(bank.name);
                 const code = getBankShortCode(bank.name);
                 const safeBankName = bank.name.replace(/'/g, "\\'");
+                const isExpanded = expandedBankIds.has(bank.id);
 
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                        <!-- Banka Üst Başlık Bandı -->
-                        <div class="p-4 sm:p-5 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
+                    <div class="bg-white rounded-2xl border ${isExpanded ? 'border-slate-300 shadow-md' : 'border-slate-200/90 shadow-xs hover:border-slate-300'} transition overflow-hidden">
+                        <!-- Açılır/Kapanır Banka Üst Satırı -->
+                        <div onclick="toggleBankAccordion('${bank.id}')" class="p-4 sm:p-5 ${isExpanded ? 'bg-slate-50/90 border-b border-slate-200/80' : 'bg-white hover:bg-slate-50/60'} cursor-pointer select-none flex flex-wrap items-center justify-between gap-4 transition">
                             <div class="flex items-center gap-3.5">
                                 <div class="w-11 h-11 rounded-xl text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs" style="background-color: ${color}">
                                     ${code}
@@ -1279,7 +1646,7 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-4">
+                            <div class="flex items-center gap-3 sm:gap-4">
                                 <div class="text-right">
                                     <span class="text-[10px] text-slate-400 block">Banka Varlık / Borç</span>
                                     <div class="text-xs font-bold">
@@ -1288,100 +1655,125 @@
                                         <span class="text-rose-600">${formatTL(totalBankDebt)}</span>
                                     </div>
                                 </div>
-                                <button onclick="deleteBank('${bank.id}')" title="Bankayı Sil" class="p-1.5 text-slate-400 hover:text-rose-600 transition">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
+
+                                <!-- Banka Düzenle (Edit) ve Sil Butonları -->
+                                <div class="flex items-center gap-1 border-l border-slate-200 pl-2" onclick="event.stopPropagation()">
+                                    <button onclick="openEditBankModal('${bank.id}', event)" title="Banka Bilgilerini Düzenle" class="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition">
+                                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="deleteBank('${bank.id}')" title="Bankayı Sil" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Açılır/Kapanır Ok İkonu -->
+                                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 transition-transform duration-200 ${isExpanded ? 'rotate-180 bg-slate-200 text-slate-900' : ''}">
+                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- Banka Altına Hızlı Ürün Ekleme Barı -->
-                        <div class="px-4 sm:px-5 py-2.5 bg-white border-b border-slate-100 flex flex-wrap items-center gap-2">
-                            <span class="text-[11px] font-bold text-slate-400 mr-1">Bu Bankaya Ekle:</span>
-                            <button onclick="openAddForBank('modal-add-account', '${safeBankName}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold flex items-center gap-1 transition">
-                                <i data-lucide="plus" class="w-3 h-3"></i> IBAN / Hesap
-                            </button>
-                            <button onclick="openAddForBank('modal-add-card', '${safeBankName}')" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-bold flex items-center gap-1 transition">
-                                <i data-lucide="plus" class="w-3 h-3"></i> Kredi Kartı
-                            </button>
-                            <button onclick="openAddForBank('modal-add-kmh', '${safeBankName}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center gap-1 transition">
-                                <i data-lucide="plus" class="w-3 h-3"></i> KMH (Ek Hesap)
-                            </button>
-                            <button onclick="openAddForBank('modal-add-loan', '${safeBankName}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 transition">
-                                <i data-lucide="plus" class="w-3 h-3"></i> Kredi
-                            </button>
-                        </div>
+                        <!-- Açılır İçerik Gövdesi -->
+                        <div class="${isExpanded ? 'block fade-in' : 'hidden'}">
+                            <!-- Banka Altına Hızlı Ürün Ekleme Barı -->
+                            <div class="px-4 sm:px-5 py-2.5 bg-slate-50/40 border-b border-slate-100 flex flex-wrap items-center gap-2">
+                                <span class="text-[11px] font-bold text-slate-400 mr-1">Bu Bankaya Ekle:</span>
+                                <button onclick="openAddForBank('modal-add-account', '${safeBankName}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="plus" class="w-3 h-3"></i> IBAN / Hesap
+                                </button>
+                                <button onclick="openAddForBank('modal-add-card', '${safeBankName}')" class="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="plus" class="w-3 h-3"></i> Kredi Kartı
+                                </button>
+                                <button onclick="openAddForBank('modal-add-kmh', '${safeBankName}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="plus" class="w-3 h-3"></i> KMH (Ek Hesap)
+                                </button>
+                                <button onclick="openAddForBank('modal-add-loan', '${safeBankName}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1 transition">
+                                    <i data-lucide="plus" class="w-3 h-3"></i> Kredi
+                                </button>
+                            </div>
 
-                        <!-- Bankaya Bağlı Ürünlerin Özeti -->
-                        <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                            ${bankAccounts.map(a => `
-                                <div class="p-3 rounded-xl border border-indigo-100 bg-indigo-50/30 flex items-center justify-between gap-2">
-                                    <div class="truncate">
-                                        <span class="text-[10px] font-bold uppercase text-indigo-600 block">IBAN / Hesap</span>
-                                        <strong class="text-slate-800">${a.name}</strong>
-                                        <span class="text-[10px] font-mono text-slate-500 block truncate">${a.iban}</span>
-                                    </div>
-                                    <div class="text-right shrink-0">
-                                        <strong class="text-emerald-700 font-extrabold block">${formatTL(a.balance)}</strong>
-                                        <button onclick="copyIban('${a.iban}')" class="text-[10px] text-indigo-600 hover:underline font-semibold">IBAN Kopyala</button>
-                                    </div>
-                                </div>
-                            `).join('')}
-
-                            ${bankCards.map(c => `
-                                <div class="p-3 rounded-xl border border-purple-100 bg-purple-50/30 flex items-center justify-between gap-2">
-                                    <div>
-                                        <span class="text-[10px] font-bold uppercase text-purple-600 block">Kredi Kartı (Kesim: ${c.cutoffDay})</span>
-                                        <strong class="text-slate-800">${c.name}</strong>
-                                        <span class="text-[10px] text-slate-500 block">Limit: ${formatTL(c.limit)}</span>
-                                    </div>
-                                    <div class="text-right shrink-0">
-                                        <strong class="text-purple-700 font-extrabold block">${formatTL(c.debt)}</strong>
-                                        <span class="text-[10px] text-slate-500">Güncel Borç</span>
-                                    </div>
-                                </div>
-                            `).join('')}
-
-                            ${bankKmh.map(k => `
-                                <div class="p-3 rounded-xl border border-sky-100 bg-sky-50/30 flex items-center justify-between gap-2">
-                                    <div>
-                                        <span class="text-[10px] font-bold uppercase text-sky-600 block">KMH / Ek Hesap (%${k.rate})</span>
-                                        <strong class="text-slate-800">${k.name}</strong>
-                                        <span class="text-[10px] text-slate-500 block">Limit: ${formatTL(k.limit)}</span>
-                                    </div>
-                                    <div class="text-right shrink-0">
-                                        <strong class="text-sky-700 font-extrabold block">${formatTL(k.used)}</strong>
-                                        <span class="text-[10px] text-slate-500">Kullanılan</span>
-                                    </div>
-                                </div>
-                            `).join('')}
-
-                            ${bankLoans.map(l => {
-                                const rem = l.schedule.filter(s => !s.paid).reduce((sum, i) => sum + i.amount, 0);
-                                const paidCnt = l.schedule.filter(s => s.paid).length;
-                                return `
-                                    <div class="p-3 rounded-xl border border-emerald-100 bg-emerald-50/30 flex items-center justify-between gap-2">
-                                        <div>
-                                            <span class="text-[10px] font-bold uppercase text-emerald-700 block">${l.type} (${paidCnt}/${l.schedule.length})</span>
-                                            <strong class="text-slate-800">Ana Para: ${formatTL(l.principal)}</strong>
-                                            <span class="text-[10px] text-slate-500 block">Faiz: %${l.rate}</span>
+                            <!-- Tıklanabilir Bağlı Ürünler Listesi -->
+                            <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                ${bankAccounts.map(a => `
+                                    <div onclick="openItemDetailModal('account', '${a.id}')" class="p-3.5 rounded-xl border border-indigo-100 bg-indigo-50/30 hover:bg-indigo-50 hover:border-indigo-300 cursor-pointer transition flex items-center justify-between gap-2 group">
+                                        <div class="truncate">
+                                            <span class="text-[10px] font-bold uppercase text-indigo-600 flex items-center gap-1">
+                                                IBAN / Hesap <i data-lucide="external-link" class="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition"></i>
+                                            </span>
+                                            <strong class="text-slate-800 block mt-0.5">${a.name}</strong>
+                                            <span class="text-[10px] font-mono text-slate-500 block truncate">${a.iban}</span>
                                         </div>
                                         <div class="text-right shrink-0">
-                                            <strong class="text-rose-600 font-extrabold block">${formatTL(rem)}</strong>
-                                            <button onclick="openLoanPlanModal('${l.id}')" class="text-[10px] text-emerald-700 hover:underline font-semibold">Planı Gör</button>
+                                            <strong class="text-emerald-700 font-extrabold block">${formatTL(a.balance)}</strong>
+                                            <span class="text-[10px] text-indigo-600 font-semibold">Detay & Düzenle →</span>
                                         </div>
                                     </div>
-                                `;
-                            }).join('')}
+                                `).join('')}
 
-                            ${(bankAccounts.length + bankCards.length + bankKmh.length + bankLoans.length === 0) ? `
-                                <div class="col-span-full py-3 text-center text-slate-400 italic">
-                                    Bu bankaya henüz hesap, kart, KMH veya kredi eklenmedi. Yukarıdaki "+ Ekle" butonlarını kullanabilirsiniz.
-                                </div>
-                            ` : ''}
+                                ${bankCards.map(c => `
+                                    <div onclick="openItemDetailModal('card', '${c.id}')" class="p-3.5 rounded-xl border border-purple-100 bg-purple-50/30 hover:bg-purple-50 hover:border-purple-300 cursor-pointer transition flex items-center justify-between gap-2 group">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase text-purple-600 flex items-center gap-1">
+                                                Kredi Kartı (Kesim: ${c.cutoffDay}) <i data-lucide="external-link" class="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition"></i>
+                                            </span>
+                                            <strong class="text-slate-800 block mt-0.5">${c.name}</strong>
+                                            <span class="text-[10px] text-slate-500 block">Limit: ${formatTL(c.limit)}</span>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <strong class="text-purple-700 font-extrabold block">${formatTL(c.debt)}</strong>
+                                            <span class="text-[10px] text-purple-600 font-semibold">Detay & Düzenle →</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+
+                                ${bankKmh.map(k => `
+                                    <div onclick="openItemDetailModal('kmh', '${k.id}')" class="p-3.5 rounded-xl border border-sky-100 bg-sky-50/30 hover:bg-sky-50 hover:border-sky-300 cursor-pointer transition flex items-center justify-between gap-2 group">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase text-sky-600 flex items-center gap-1">
+                                                KMH / Ek Hesap (%${k.rate}) <i data-lucide="external-link" class="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition"></i>
+                                            </span>
+                                            <strong class="text-slate-800 block mt-0.5">${k.name}</strong>
+                                            <span class="text-[10px] text-slate-500 block">Limit: ${formatTL(k.limit)}</span>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <strong class="text-sky-700 font-extrabold block">${formatTL(k.used)}</strong>
+                                            <span class="text-[10px] text-sky-600 font-semibold">Detay & Düzenle →</span>
+                                        </div>
+                                    </div>
+                                `).join('')}
+
+                                ${bankLoans.map(l => {
+                                    const rem = l.schedule.filter(s => !s.paid).reduce((sum, i) => sum + i.amount, 0);
+                                    const paidCnt = l.schedule.filter(s => s.paid).length;
+                                    return `
+                                        <div onclick="openItemDetailModal('loan', '${l.id}')" class="p-3.5 rounded-xl border border-emerald-100 bg-emerald-50/30 hover:bg-emerald-50 hover:border-emerald-300 cursor-pointer transition flex items-center justify-between gap-2 group">
+                                            <div>
+                                                <span class="text-[10px] font-bold uppercase text-emerald-700 flex items-center gap-1">
+                                                    ${l.type} (${paidCnt}/${l.schedule.length}) <i data-lucide="external-link" class="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition"></i>
+                                                </span>
+                                                <strong class="text-slate-800 block mt-0.5">Ana Para: ${formatTL(l.principal)}</strong>
+                                                <span class="text-[10px] text-slate-500 block">Faiz: %${l.rate}</span>
+                                            </div>
+                                            <div class="text-right shrink-0">
+                                                <strong class="text-rose-600 font-extrabold block">${formatTL(rem)}</strong>
+                                                <span class="text-[10px] text-emerald-700 font-semibold">Detay & Plan →</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+
+                                ${(bankAccounts.length + bankCards.length + bankKmh.length + bankLoans.length === 0) ? `
+                                    <div class="col-span-full py-3 text-center text-slate-400 italic">
+                                        Bu bankaya henüz hesap, kart, KMH veya kredi eklenmedi. Yukarıdaki "+ Ekle" butonlarını kullanabilirsiniz.
+                                    </div>
+                                ` : ''}
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
+
+            container.innerHTML = toolbarHtml + banksHtml;
         }
 
         // --- 3. SEKME & MODAL YÖNETİMİ ---
