@@ -2512,21 +2512,27 @@
         }
 
         function extractFlexibleAmountsFromText(text) {
-            const results = [];
-            const trMatches = [...text.matchAll(/(?<!\d)(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2})(?!\d)/g)];
-            trMatches.forEach(m => {
-                const val = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
-                if (!isNaN(val)) results.push(val);
-            });
-
-            if (results.length === 0) {
-                const enMatches = [...text.matchAll(/(?<!\d)(\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2})(?!\d)/g)];
-                enMatches.forEach(m => {
-                    const val = parseFloat(m[1].replace(/,/g, ''));
-                    if (!isNaN(val)) results.push(val);
-                });
+            const matches = [];
+            // Hem Türk formatı (12.950,06) hem QNB/İngilizce formatı (12,950.06) aynı satırda birlikte yakalanır
+            const regex = /(?<!\d)(\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,3}(?:,\d{3})+\.\d{2}|\d+,\d{2}|\d+\.\d{2})(?!\d)/g;
+            for (const m of text.matchAll(regex)) {
+                const raw = m[1];
+                const lastComma = raw.lastIndexOf(',');
+                const lastDot = raw.lastIndexOf('.');
+                let normalized = raw;
+                if (lastDot > lastComma) {
+                    // İngilizce / QNB formatı: 12,950.06
+                    normalized = raw.replace(/,/g, '');
+                } else {
+                    // Türk formatı: 164.605,80 veya 0,00
+                    normalized = raw.replace(/\./g, '').replace(',', '.');
+                }
+                const val = parseFloat(normalized);
+                if (!isNaN(val)) {
+                    matches.push({ val, index: m.index, raw });
+                }
             }
-            return results;
+            return matches;
         }
 
         function extractDateFromText(text) {
@@ -2584,12 +2590,12 @@
 
             lines.forEach(line => {
                 const u = line.toLocaleUpperCase('tr-TR');
-                const amts = extractFlexibleAmountsFromText(line);
+                const amts = extractFlexibleAmountsFromText(line).map(a => a.val);
                 if (/KREDİ\s*TUTARI|ANAPARA\s*TUTARI|KULLANDIRILAN\s*TUTAR|FİNANSMAN\s*TUTARI|KREDİ\s*MİKTARI/.test(u) && amts.length > 0) {
                     const bigVal = amts.find(v => v > 500);
                     if (bigVal && !detectedPrincipal) detectedPrincipal = bigVal;
                 }
-                if (/FAİZ\s*ORANI|AKDİ\s*FAİZ|AYLIK\s*FAİZ/.test(u)) {
+                if (/FAİZ\s*ORANI|AKDİ\s*FAİZ|AYLIK\s*FAİZ/.test(u) && !/EFEKTİF|YILLIK/.test(u)) {
                     const rateMatch = line.match(/%?\s*(\d{1,2}[.,]\d{2,4})/);
                     if (rateMatch && !detectedRate) {
                         const rVal = parseFloat(rateMatch[1].replace(',', '.'));
@@ -2610,32 +2616,44 @@
                 if (!dateInfo) continue;
 
                 const u = line.toLocaleUpperCase('tr-TR');
-                if (/DÜZENLEME\s*TARİHİ|BAŞLANGIÇ\s*TARİHİ|BİTİŞ\s*TARİHİ|KULLANDIRIM\s*TARİHİ|SÖZLEŞME\s*TARİHİ|TOPLAM\b/.test(u)) continue;
+                if (/DÜZENLEME\s*TARİHİ|BAŞLANGIÇ\s*TARİHİ|BİTİŞ\s*TARİHİ|KULLANDIRIM\s*TARİHİ|SÖZLEŞME\s*TARİHİ|VALÖR\s*TARİHİ|TOPLAM\b/.test(u)) continue;
 
-                let nums = extractFlexibleAmountsFromText(line);
+                let amtObjs = extractFlexibleAmountsFromText(line);
                 let combinedLine = line;
 
-                if (nums.length === 0 && idx + 1 < lines.length && !extractDateFromText(lines[idx + 1])) {
+                if (amtObjs.length === 0 && idx + 1 < lines.length && !extractDateFromText(lines[idx + 1])) {
                     combinedLine = line + ' ' + lines[idx + 1];
-                    nums = extractFlexibleAmountsFromText(combinedLine);
+                    amtObjs = extractFlexibleAmountsFromText(combinedLine);
                 }
 
-                if (nums.length === 0) continue;
+                if (amtObjs.length === 0) continue;
 
                 const rowDateObj = parseISODate(dateInfo.iso);
                 rowDateObj.setHours(0, 0, 0, 0);
 
-                const beforeDate = line.slice(0, dateInfo.index).trim();
-                const noMatch = beforeDate.match(/\b(\d{1,3})\b/);
-                const instNo = noMatch ? parseInt(noMatch[1], 10) : (rows.length + 1);
+                // Satır başındaki sıra numarasını kontrol et (0. satır kullandırım/valör satırıdır, atlanır)
+                const leadingNoMatch = line.trim().match(/^\|?\s*(\d{1,3})\b/);
+                const instNo = leadingNoMatch ? parseInt(leadingNoMatch[1], 10) : (rows.length + 1);
+                if (instNo === 0) continue;
 
-                const installmentAmount = nums[0];
+                const nums = amtObjs.map(a => a.val);
+
+                // QNB formatında (8+ tutar sütunu): [0]=Faizli Bakiye, [1]=Ödenecek Taksit, [2]=Devre Faizi, [3]=Alınacak Faiz, [4]=KKDF, [5]=BSMV, [6]=Biriken Faiz, [7]=Düşülecek Anapara, [8]=Kalan Anapara
+                let installmentAmount = nums[0];
+                let principalPart = nums.length >= 2 ? nums[1] : 0;
+                let interestAndTaxPart = 0;
+
+                if (nums.length >= 8) {
+                    installmentAmount = nums[1];
+                    principalPart = nums[nums.length - 2];
+                    interestAndTaxPart = Math.max(0, Number((installmentAmount - principalPart).toFixed(2)));
+                } else {
+                    interestAndTaxPart = nums.length >= 3
+                        ? nums.slice(2, Math.min(nums.length - 1, 5)).reduce((a, b) => a + b, 0)
+                        : Math.max(0, installmentAmount - principalPart);
+                }
+
                 if (installmentAmount <= 0) continue;
-
-                const principalPart = nums.length >= 2 ? nums[1] : 0;
-                const interestAndTaxPart = nums.length >= 3
-                    ? nums.slice(2, Math.min(nums.length - 1, 5)).reduce((a, b) => a + b, 0)
-                    : Math.max(0, installmentAmount - principalPart);
 
                 const cu = combinedLine.toLocaleUpperCase('tr-TR');
                 let isPaid = false;
@@ -2671,11 +2689,13 @@
                 const tokenMatches = [...rawFlowText.matchAll(/\b(\d{1,2}[.\/-]\d{1,2}[.\/-]20\d{2})\b/g)];
                 for (let i = 0; i < tokenMatches.length; i++) {
                     const m = tokenMatches[i];
-                    const nextStart = i + 1 < tokenMatches.length ? tokenMatches[i + 1].index : Math.min(rawFlowText.length, m.index + 140);
+                    const nextStart = i + 1 < tokenMatches.length ? tokenMatches[i + 1].index : Math.min(rawFlowText.length, m.index + 180);
                     const slice = rawFlowText.slice(m.index, nextStart);
                     const dInfo = extractDateFromText(m[1]);
-                    const sliceNums = extractFlexibleAmountsFromText(slice);
-                    if (dInfo && sliceNums.length > 0 && sliceNums[0] > 10) {
+                    const sliceNums = extractFlexibleAmountsFromText(slice).map(a => a.val);
+                    if (dInfo && sliceNums.length > 0) {
+                        const instAmt = sliceNums.length >= 8 ? sliceNums[1] : sliceNums[0];
+                        if (instAmt <= 10) continue;
                         const rDate = parseISODate(dInfo.iso);
                         rDate.setHours(0, 0, 0, 0);
                         const uSlice = slice.toLocaleUpperCase('tr-TR');
@@ -2683,9 +2703,9 @@
                         rows.push({
                             installmentNo: rows.length + 1,
                             date: dInfo.iso,
-                            installmentAmount: sliceNums[0],
-                            principalPart: sliceNums[1] || 0,
-                            interestAndTaxPart: sliceNums[2] || 0,
+                            installmentAmount: instAmt,
+                            principalPart: sliceNums.length >= 8 ? sliceNums[sliceNums.length - 2] : (sliceNums[1] || 0),
+                            interestAndTaxPart: sliceNums.length >= 8 ? Math.max(0, instAmt - sliceNums[sliceNums.length - 2]) : (sliceNums[2] || 0),
                             isPaid,
                             statusSource: isPaid ? 'Ödendi' : 'Bekliyor'
                         });
@@ -4877,7 +4897,7 @@
             if (/TÜRKİYE\s*İŞ\s*BANKASI|İŞ\s*BANKASI|MAXIMUM/.test(upper)) return 'Türkiye İş Bankası';
             if (/GARANTİ|BBVA|BONUS/.test(upper)) return 'Garanti BBVA';
             if (/KUVEYT\s*TÜRK|SAĞLAM\s*KART/.test(upper)) return 'Kuveyt Türk';
-            if (/ENPARA|QNB\s*FİNANSBANK|FİNANSBANK|CARDFİNANS/.test(upper)) return upper.includes('ENPARA') ? 'Enpara.com' : 'QNB Finansbank';
+            if (/ENPARA|QNB\s*FİNANSBANK|QNB\s*BANK|FİNANSBANK|CARDFİNANS|\*QNB\b/.test(upper)) return upper.includes('ENPARA') ? 'Enpara.com' : 'QNB Finansbank';
             if (/AKBANK|AXESS|WINGS/.test(upper)) return 'Akbank';
             if (/ZİRAAT|BANKKART/.test(upper)) return 'Ziraat Bankası';
             if (/VAKIFBANK/.test(upper)) return 'VakıfBank';
