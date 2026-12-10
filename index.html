@@ -253,44 +253,173 @@
     </datalist>
 
     <!-- ===================================================================== -->
-    <!-- MODAL: YENİ BANKA EKLEME MODALI -->
+    <!-- MODAL 9: FIREBASE BULUT SENKRONİZASYON AYARLARI (3 MODLU GÜVENLİ YAPI) -->
     <!-- ===================================================================== -->
-    <div id="new-bank-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+    <div id="cloud-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden my-auto">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
                 <h3 class="text-base font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-building-columns text-emerald-400"></i>
-                    <span>Yeni Banka Ekle</span>
+                    <i class="fa-solid fa-cloud text-amber-400"></i>
+                    <span id="cloud-modal-title">Bulut Kasa Girişi</span>
                 </h3>
-                <button onclick="closeNewBankModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">
+                <button onclick="closeCloudModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">
                     <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <form onsubmit="saveNewBank(event)" class="p-6 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Banka Adı Seçin veya Yazın *</label>
-                    <input type="text" id="new-bank-name-input" list="bank-suggestions" required placeholder="Örn: Ziraat Bankası, Garanti BBVA..."
-                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+            <!-- MOD 1: BULUT PASİFKEN KASA GİRİŞİ / YENİ KULLANICI KAYDI -->
+            <div id="cloud-view-login" class="p-6 space-y-4 hidden">
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                    <button type="button" id="tab-cloud-vault-login" onclick="switchCloudLoginTab('vault')" class="py-2 rounded-lg bg-white text-navy-900 shadow-sm transition">
+                        Kasa Adı ile Giriş
+                    </button>
+                    <button type="button" id="tab-cloud-new-user" onclick="switchCloudLoginTab('new')" class="py-2 rounded-lg text-slate-600 hover:text-navy-900 transition">
+                        Yeni Kullanıcı Kaydı
+                    </button>
+                </div>
+
+                <!-- Alt Sekme A: Sadece Kasa Adı ile Giriş (URL ve Key Gizli) -->
+                <form id="cloud-vault-only-form" onsubmit="loginWithVaultOnly(event)" class="space-y-4">
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
+                        Kayıtlı bulut sunucunuza bağlanmak ve verilerinizi getirmek için yalnızca <strong>Kasa Adınızı</strong> girin.
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kasa Adı *</label>
+                        <input type="text" id="cloud-login-vault-input" required placeholder="Kasa adınızı yazın..."
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white">
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                            İptal
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md">
+                            Kasayı Aç ve Getir
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Alt Sekme B: Yeni Kullanıcı Kaydı (Boş URL, Key ve Kasa Adı) -->
+                <form id="cloud-new-user-form" onsubmit="registerNewCloudUser(event)" class="space-y-3.5 hidden">
+                    <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900">
+                        Farklı bir Firebase veritabanı ve API Key ile yeni bir bulut hesabı tanımlayın.
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Firebase Database URL *</label>
+                        <input type="url" id="cloud-new-db-url" required placeholder="https://proje-adi-default-rtdb.firebaseio.com"
+                               class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Web API Key *</label>
+                        <input type="text" id="cloud-new-api-key" required placeholder="AIzaSy..."
+                               class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Yeni Kasa Adı *</label>
+                        <input type="text" id="cloud-new-vault-name" required placeholder="Örn: Kasa2"
+                               class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                            İptal
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-md">
+                            Kaydet ve Bağlan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- MOD 2: BULUT AKTİFKEN KONTROL MENÜSÜ (BAĞLANTIYI KES / BİLGİLERİ GÜNCELLE) -->
+            <div id="cloud-view-connected" class="p-6 space-y-4 hidden">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-cloud-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-emerald-950">Bulut Senkronizasyonu Aktif</p>
+                        <p class="text-xs text-emerald-800 mt-0.5">Bağlı Kasa: <strong id="connected-vault-badge" class="font-mono"></strong></p>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <button type="button" onclick="openCloudUpdateCredentialsView()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs sm:text-sm font-semibold transition flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-key text-amber-600"></i>
+                            <span>Bağlantı Bilgilerini Güncelle</span>
+                        </span>
+                        <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                    </button>
+
+                    <button type="button" onclick="disconnectCloud()" class="w-full py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold transition flex items-center justify-between">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-power-off"></i>
+                            <span>Bağlantıyı Kes (Verileri Sıfırla)</span>
+                        </span>
+                        <i class="fa-solid fa-lock text-rose-400 text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="flex justify-end pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                        Kapat
+                    </button>
+                </div>
+            </div>
+
+            <!-- MOD 3: BAĞLANTI BİLGİLERİNİ GÖRÜNTÜLE, KOPYALA VE GÜNCELLE -->
+            <form id="cloud-view-update" onsubmit="saveUpdatedCloudCredentials(event)" class="p-6 space-y-4 hidden">
+                <div class="flex items-center justify-between">
+                    <button type="button" onclick="openCloudModal()" class="text-xs font-semibold text-slate-500 hover:text-navy-900 flex items-center gap-1">
+                        <i class="fa-solid fa-arrow-left"></i> Geri Dön
+                    </button>
+                    <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">Aktif Bağlantı Ayarları</span>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">İlk Olarak Ne Eklemek İstersiniz?</label>
-                    <select id="new-bank-initial-action" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <option value="LIST_ONLY">Sadece Bankayı Listeye Ekle (Sonra İçinden Yüklerim)</option>
-                        <option value="LOAN_PDF">Kredi Ödeme Planı PDF Yükle</option>
-                        <option value="CARD_NEW">Kredi Kartı Ekle</option>
-                        <option value="KMH_NEW">Ek Hesap (KMH) Ekle</option>
-                        <option value="IBAN_NEW">Hesap / IBAN Ekle</option>
-                    </select>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-700">Firebase Database URL *</label>
+                        <button type="button" onclick="copyCloudField('cloud-upd-db-url', 'Database URL')" class="text-[11px] font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> Kopyala
+                        </button>
+                    </div>
+                    <input type="url" id="cloud-upd-db-url" required
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-700">Web API Key *</label>
+                        <button type="button" onclick="copyCloudField('cloud-upd-api-key', 'Web API Key')" class="text-[11px] font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> Kopyala
+                        </button>
+                    </div>
+                    <input type="text" id="cloud-upd-api-key" required
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold text-slate-700">Veri Klasörü / Kasa Adı *</label>
+                        <button type="button" onclick="copyCloudField('cloud-upd-vault-name', 'Kasa Adı')" class="text-[11px] font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> Kopyala
+                        </button>
+                    </div>
+                    <input type="text" id="cloud-upd-vault-name" required
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="closeNewBankModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">
+                    <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">
                         İptal
                     </button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md">
-                        Bankayı Ekle
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md">
+                        Değişiklikleri Kaydet
                     </button>
                 </div>
             </form>
@@ -1499,6 +1628,7 @@
         const BANK_ACC_STORAGE_KEY = 'kreditrack_bank_acc_v1';
         const CUSTOM_BANKS_KEY = 'kreditrack_custom_banks_v1';
         const CLOUD_CONFIG_KEY = 'kreditrack_firebase_cfg_v1';
+        const CLOUD_SAVED_PROFILE_KEY = 'kreditrack_firebase_profile_v1';
         const CLOUD_ENABLED_KEY = 'kreditrack_cloud_enabled_v1';
 
         const DEFAULT_CLOUD_CONFIG = {
@@ -1690,6 +1820,15 @@
         // =====================================================================
         // FIREBASE BULUT SENKRONİZASYON YÖNETİMİ
         // =====================================================================
+        function getSavedBaseProfile() {
+            try {
+                const raw = localStorage.getItem(CLOUD_SAVED_PROFILE_KEY) || localStorage.getItem(CLOUD_CONFIG_KEY);
+                return raw ? JSON.parse(raw) : { ...DEFAULT_CLOUD_CONFIG };
+            } catch (e) {
+                return { ...DEFAULT_CLOUD_CONFIG };
+            }
+        }
+
         function loadCloudConfig() {
             try {
                 const enabledFlag = localStorage.getItem(CLOUD_ENABLED_KEY);
@@ -1698,6 +1837,198 @@
                     updateCloudUI();
                     return;
                 }
+                const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+                cloudConfig = raw ? JSON.parse(raw) : getSavedBaseProfile();
+                localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify(cloudConfig));
+            } catch (e) {
+                cloudConfig = { ...DEFAULT_CLOUD_CONFIG };
+            }
+            updateCloudUI();
+        }
+
+        function updateCloudUI() {
+            const btnText = document.getElementById('cloud-btn-text');
+            const dot = document.getElementById('cloud-dot');
+            const footerStatus = document.getElementById('cloud-footer-status');
+            const banner = document.getElementById('cloud-offline-banner');
+            const addBankBtn = document.getElementById('header-add-bank-btn');
+
+            if (cloudConfig && cloudConfig.dbUrl) {
+                if (btnText) btnText.textContent = 'Bulut Aktif';
+                if (dot) {
+                    dot.classList.remove('bg-slate-500');
+                    dot.classList.add('bg-emerald-400', 'animate-pulse');
+                }
+                if (footerStatus) footerStatus.textContent = `Bulut Aktif (${cloudConfig.vaultName})`;
+                if (banner) banner.classList.add('hidden');
+                if (addBankBtn) addBankBtn.classList.remove('opacity-50', 'pointer-events-none');
+            } else {
+                if (btnText) btnText.textContent = 'Bulut Pasif';
+                if (dot) {
+                    dot.classList.remove('bg-emerald-400', 'animate-pulse');
+                    dot.classList.add('bg-slate-500');
+                }
+                if (footerStatus) footerStatus.textContent = 'Bulut Pasif (Veriler Gizlendi)';
+                if (banner) banner.classList.remove('hidden');
+                if (addBankBtn) addBankBtn.classList.add('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        function showCloudModalSection(sectionId, titleText) {
+            document.getElementById('cloud-view-login').classList.add('hidden');
+            document.getElementById('cloud-view-connected').classList.add('hidden');
+            document.getElementById('cloud-view-update').classList.add('hidden');
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById('cloud-modal-title').textContent = titleText;
+        }
+
+        function openCloudModal() {
+            if (cloudConfig && cloudConfig.dbUrl) {
+                document.getElementById('connected-vault-badge').textContent = cloudConfig.vaultName;
+                showCloudModalSection('cloud-view-connected', 'Bulut Bağlantı Yönetimi');
+            } else {
+                document.getElementById('cloud-login-vault-input').value = '';
+                document.getElementById('cloud-new-db-url').value = '';
+                document.getElementById('cloud-new-api-key').value = '';
+                document.getElementById('cloud-new-vault-name').value = '';
+                switchCloudLoginTab('vault');
+                showCloudModalSection('cloud-view-login', 'Bulut Kasa Girişi');
+            }
+            document.getElementById('cloud-modal').classList.remove('hidden');
+        }
+
+        function switchCloudLoginTab(tab) {
+            const vaultTabBtn = document.getElementById('tab-cloud-vault-login');
+            const newTabBtn = document.getElementById('tab-cloud-new-user');
+            const vaultForm = document.getElementById('cloud-vault-only-form');
+            const newForm = document.getElementById('cloud-new-user-form');
+
+            if (tab === 'vault') {
+                vaultTabBtn.className = 'py-2 rounded-lg bg-white text-navy-900 shadow-sm transition';
+                newTabBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-navy-900 transition';
+                vaultForm.classList.remove('hidden');
+                newForm.classList.add('hidden');
+                setTimeout(() => document.getElementById('cloud-login-vault-input').focus(), 50);
+            } else {
+                newTabBtn.className = 'py-2 rounded-lg bg-white text-navy-900 shadow-sm transition';
+                vaultTabBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-navy-900 transition';
+                newForm.classList.remove('hidden');
+                vaultForm.classList.add('hidden');
+                document.getElementById('cloud-new-db-url').value = '';
+                document.getElementById('cloud-new-api-key').value = '';
+                document.getElementById('cloud-new-vault-name').value = '';
+                setTimeout(() => document.getElementById('cloud-new-db-url').focus(), 50);
+            }
+        }
+
+        function openCloudUpdateCredentialsView() {
+            if (!cloudConfig) return;
+            document.getElementById('cloud-upd-db-url').value = cloudConfig.dbUrl || '';
+            document.getElementById('cloud-upd-api-key').value = cloudConfig.apiKey || '';
+            document.getElementById('cloud-upd-vault-name').value = cloudConfig.vaultName || '';
+            showCloudModalSection('cloud-view-update', 'Bağlantı Bilgilerini Güncelle');
+        }
+
+        function copyCloudField(inputId, label) {
+            const val = document.getElementById(inputId).value.trim();
+            if (!val) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(val).then(() => showToast(`${label} panoya kopyalandı.`, 'success'));
+            }
+        }
+
+        function closeCloudModal() {
+            document.getElementById('cloud-modal').classList.add('hidden');
+        }
+
+        async function activateCloudWithConfig(newCfg) {
+            cloudConfig = newCfg;
+            localStorage.setItem(CLOUD_ENABLED_KEY, 'true');
+            localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+            localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify(cloudConfig));
+            updateCloudUI();
+            closeCloudModal();
+
+            showToast(`${cloudConfig.vaultName} kasasına bağlanılıyor...`, 'info');
+            const pulled = await pullFromCloud(false);
+            if (!pulled) {
+                loadLoans();
+                loadKmhAccounts();
+                loadCreditCards();
+                loadBankAccounts();
+                loadCustomBanks();
+                renderApp();
+                await pushToCloud();
+            }
+        }
+
+        async function loginWithVaultOnly(event) {
+            event.preventDefault();
+            const vaultName = document.getElementById('cloud-login-vault-input').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!vaultName) {
+                showToast('Lütfen geçerli bir kasa adı giriniz.', 'error');
+                return;
+            }
+            const baseProfile = getSavedBaseProfile();
+            await activateCloudWithConfig({
+                dbUrl: baseProfile.dbUrl || DEFAULT_CLOUD_CONFIG.dbUrl,
+                apiKey: baseProfile.apiKey || DEFAULT_CLOUD_CONFIG.apiKey,
+                vaultName
+            });
+        }
+
+        async function registerNewCloudUser(event) {
+            event.preventDefault();
+            const dbUrl = document.getElementById('cloud-new-db-url').value.trim().replace(/\/+$/, '');
+            const apiKey = document.getElementById('cloud-new-api-key').value.trim();
+            const vaultName = document.getElementById('cloud-new-vault-name').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+
+            if (!dbUrl.startsWith('https://')) {
+                showToast('Database URL "https://" ile başlamalıdır.', 'error');
+                return;
+            }
+            if (!vaultName) {
+                showToast('Lütfen yeni kasa adını giriniz.', 'error');
+                return;
+            }
+
+            await activateCloudWithConfig({ dbUrl, apiKey, vaultName });
+        }
+
+        async function saveUpdatedCloudCredentials(event) {
+            event.preventDefault();
+            const dbUrl = document.getElementById('cloud-upd-db-url').value.trim().replace(/\/+$/, '');
+            const apiKey = document.getElementById('cloud-upd-api-key').value.trim();
+            const vaultName = document.getElementById('cloud-upd-vault-name').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+
+            if (!dbUrl.startsWith('https://')) {
+                showToast('Database URL "https://" ile başlamalıdır.', 'error');
+                return;
+            }
+            if (!vaultName) {
+                showToast('Lütfen geçerli bir kasa adı giriniz.', 'error');
+                return;
+            }
+
+            await activateCloudWithConfig({ dbUrl, apiKey, vaultName });
+        }
+
+        function disconnectCloud() {
+            if (cloudConfig && cloudConfig.dbUrl) {
+                localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify({
+                    dbUrl: cloudConfig.dbUrl,
+                    apiKey: cloudConfig.apiKey
+                }));
+            }
+            cloudConfig = null;
+            localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
+            localStorage.removeItem(CLOUD_CONFIG_KEY);
+            wipeAllLocalData();
+            updateCloudUI();
+            closeCloudModal();
+            renderApp();
+            showToast('Bulut bağlantısı kesildi ve ekrandaki veriler sıfırlandı.', 'info');
+        }
                 const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
                 cloudConfig = raw ? JSON.parse(raw) : { ...DEFAULT_CLOUD_CONFIG };
             } catch (e) {
