@@ -10,6 +10,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- PDF.js Kütüphanesi -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Tesseract.js OCR Kütüphanesi (Fiş Tarama) -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <!-- FontAwesome İkonlar -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts: Inter -->
@@ -55,16 +57,16 @@
                     <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
                         KrediTrack <span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full font-medium">TR Finans</span>
                     </h1>
-                    <p class="text-xs text-slate-400">Banka Bazlı Kredi, Kart, KMH & IBAN Yönetimi</p>
-                </div>
-            </div>
-
-            <!-- Üst Menü: Yalnızca Bulut Durumu ve Banka Ekle -->
+            <!-- Üst Menü: Bulut Durumu, Hızlı Harcama / Fiş Tarama ve Banka Ekle -->
             <div class="flex flex-wrap items-center gap-2.5">
                 <button onclick="openCloudModal()" id="cloud-status-btn" class="bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2" title="Firebase Bulut Senkronizasyonu">
                     <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                     <i class="fa-solid fa-cloud text-amber-400"></i>
                     <span id="cloud-btn-text">Bulut Kapalı</span>
+                </button>
+                <button onclick="openExpenseEntryModal()" id="header-expense-btn" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md transition flex items-center gap-2" title="Fiş Taratarak veya Elle Harcama Ekle">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Harcama / Fiş</span>
                 </button>
                 <button onclick="openNewBankModal()" id="header-add-bank-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md transition flex items-center gap-2">
                     <i class="fa-solid fa-plus"></i>
@@ -251,6 +253,101 @@
         <option value="ING">
         <option value="Kuveyt Türk">
     </datalist>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: HIZLI HARCAMA GİRİŞİ & KAMERA İLE FİŞ TARAMA -->
+    <!-- ===================================================================== -->
+    <div id="expense-entry-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden my-auto">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-receipt text-amber-400"></i>
+                    <span>Harcama Ekle & Fiş Tara</span>
+                </h3>
+                <button onclick="closeExpenseEntryModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form id="expense-entry-form" onsubmit="saveUnifiedExpense(event)" class="p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+                <!-- Fiş Tarama Alanı (Telefon Kamerası / Galeri) -->
+                <div class="bg-amber-50/70 border border-dashed border-amber-300 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                                <i class="fa-solid fa-camera text-amber-600"></i>
+                                <span>Fiş Tara (Kamera veya Galeri)</span>
+                            </h4>
+                            <p class="text-[11px] text-amber-800/80">Toplam tutar, tarih ve mağaza adı otomatik okunur.</p>
+                        </div>
+                        <label class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow-sm cursor-pointer transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Fiş Çek / Seç</span>
+                            <input type="file" id="receipt-ocr-input" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptOcr(event)">
+                        </label>
+                    </div>
+                    <div id="receipt-ocr-status" class="hidden text-xs font-medium text-amber-900 bg-white border border-amber-200 rounded-xl px-3 py-2 flex items-center gap-2"></div>
+                </div>
+
+                <!-- Ödeme Kaynağı Seçimi (Kart / KMH / Banka Hesabı) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ödeme Kaynağı (Nereden Düşülecek?) *</label>
+                    <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
+                        <button type="button" id="exp-src-card" onclick="setExpenseSourceType('card')" class="py-2.5 px-2 rounded-xl border bg-purple-600 text-white border-purple-600 transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-credit-card"></i>
+                            <span>Kredi Kartı</span>
+                        </button>
+                        <button type="button" id="exp-src-kmh" onclick="setExpenseSourceType('kmh')" class="py-2.5 px-2 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-wallet"></i>
+                            <span>KMH</span>
+                        </button>
+                        <button type="button" id="exp-src-account" onclick="setExpenseSourceType('account')" class="py-2.5 px-2 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-building-columns"></i>
+                            <span>Hesap</span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="exp-source-type" value="card">
+                </div>
+
+                <!-- Banka & Kart/Hesap Seçimi -->
+                <div id="exp-target-wrapper">
+                    <label id="exp-target-label" class="block text-xs font-semibold text-slate-700 mb-1.5">Hangi Kredi Kartından? *</label>
+                    <select id="exp-target-id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition"></select>
+                </div>
+
+                <!-- Tutar ve Tarih -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Harcama Tutarı (₺) *</label>
+                        <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0,00"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-lg font-extrabold text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tarih *</label>
+                        <input type="date" id="exp-date" required
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                    </div>
+                </div>
+
+                <!-- Açıklama / Mağaza -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Açıklama / Mağaza *</label>
+                    <input type="text" id="exp-desc" list="spend-suggestions" required placeholder="Örn: Migros, Akaryakıt, Restoran..."
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeExpenseEntryModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        İptal
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-check"></i>
+                        <span>Harcamayı Kaydet</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- ===================================================================== -->
     <!-- MODAL 9: FIREBASE BULUT SENKRONİZASYON AYARLARI (3 MODLU GÜVENLİ YAPI) -->
@@ -1796,6 +1893,7 @@
             const footerStatus = document.getElementById('cloud-footer-status');
             const banner = document.getElementById('cloud-offline-banner');
             const addBankBtn = document.getElementById('header-add-bank-btn');
+            const expenseBtn = document.getElementById('header-expense-btn');
 
             if (cloudConfig && cloudConfig.dbUrl) {
                 if (btnText) btnText.textContent = 'Bulut Aktif';
@@ -1806,6 +1904,7 @@
                 if (footerStatus) footerStatus.textContent = `Bulut Aktif (${cloudConfig.vaultName})`;
                 if (banner) banner.classList.add('hidden');
                 if (addBankBtn) addBankBtn.classList.remove('opacity-50', 'pointer-events-none');
+                if (expenseBtn) expenseBtn.classList.remove('opacity-50', 'pointer-events-none');
             } else {
                 if (btnText) btnText.textContent = 'Bulut Pasif';
                 if (dot) {
@@ -1815,6 +1914,7 @@
                 if (footerStatus) footerStatus.textContent = 'Bulut Pasif (Veriler Gizlendi)';
                 if (banner) banner.classList.remove('hidden');
                 if (addBankBtn) addBankBtn.classList.add('opacity-50', 'pointer-events-none');
+                if (expenseBtn) expenseBtn.classList.add('opacity-50', 'pointer-events-none');
             }
         }
 
@@ -2611,6 +2711,172 @@
         function openBankAccountModalForBank(bankName) {
             openBankAccountModal();
             if (bankName) document.getElementById('bank-acc-bank').value = bankName;
+        }
+
+        // =====================================================================
+        // HIZLI HARCAMA GİRİŞİ & KAMERA İLE FİŞ TARAMA (OCR)
+        // =====================================================================
+        function openExpenseEntryModal() {
+            if (!cloudConfig) {
+                showToast('Harcama eklemek için önce Bulut bağlantısını aktif edin.', 'error');
+                openCloudModal();
+                return;
+            }
+            document.getElementById('expense-entry-form').reset();
+            document.getElementById('exp-date').value = toISODateString(new Date());
+            const statusEl = document.getElementById('receipt-ocr-status');
+            statusEl.classList.add('hidden');
+            statusEl.innerHTML = '';
+            setExpenseSourceType('card');
+            document.getElementById('expense-entry-modal').classList.remove('hidden');
+        }
+
+        function closeExpenseEntryModal() {
+            document.getElementById('expense-entry-modal').classList.add('hidden');
+        }
+
+        function setExpenseSourceType(type) {
+            document.getElementById('exp-source-type').value = type;
+            const btnCard = document.getElementById('exp-src-card');
+            const btnKmh = document.getElementById('exp-src-kmh');
+            const btnAcc = document.getElementById('exp-src-account');
+            const labelEl = document.getElementById('exp-target-label');
+            const selectEl = document.getElementById('exp-target-id');
+
+            const baseClass = 'py-2.5 px-2 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 transition flex items-center justify-center gap-1.5';
+            btnCard.className = baseClass;
+            btnKmh.className = baseClass;
+            btnAcc.className = baseClass;
+
+            if (type === 'card') {
+                btnCard.className = 'py-2.5 px-2 rounded-xl border bg-purple-600 text-white border-purple-600 transition flex items-center justify-center gap-1.5';
+                labelEl.textContent = 'Hangi Kredi Kartından? *';
+                selectEl.innerHTML = creditCards.length > 0
+                    ? creditCards.map(c => `<option value="${c.id}">${escapeHTML(c.bankName)} - ${escapeHTML(c.cardName)}${c.last4 ? ' (••' + escapeHTML(c.last4) + ')' : ''}</option>`).join('')
+                    : '<option value="">Kayıtlı kredi kartı bulunamadı</option>';
+            } else if (type === 'kmh') {
+                btnKmh.className = 'py-2.5 px-2 rounded-xl border bg-sky-600 text-white border-sky-600 transition flex items-center justify-center gap-1.5';
+                labelEl.textContent = 'Hangi Ek Hesaptan (KMH)? *';
+                selectEl.innerHTML = kmhAccounts.length > 0
+                    ? kmhAccounts.map(k => `<option value="${k.id}">${escapeHTML(k.bankName)} - ${escapeHTML(k.label || 'KMH')} (Kalan: ${formatCurrency(Math.max(0, k.limit - k.usedAmount))})</option>`).join('')
+                    : '<option value="">Kayıtlı KMH hesabı bulunamadı</option>';
+            } else {
+                btnAcc.className = 'py-2.5 px-2 rounded-xl border bg-indigo-600 text-white border-indigo-600 transition flex items-center justify-center gap-1.5';
+                labelEl.textContent = 'Hangi Banka Hesabından? *';
+                selectEl.innerHTML = bankAccounts.length > 0
+                    ? bankAccounts.map(a => `<option value="${a.id}">${escapeHTML(a.bankName)} - ${escapeHTML(a.title || 'Vadesiz Hesap')}</option>`).join('')
+                    : '<option value="">Kayıtlı banka hesabı bulunamadı</option>';
+            }
+        }
+
+        async function handleReceiptOcr(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById('receipt-ocr-status');
+            statusEl.classList.remove('hidden');
+
+            if (typeof Tesseract === 'undefined') {
+                statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-500"></i><span>OCR kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip elle girebilirsiniz.</span>';
+                return;
+            }
+
+            statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-amber-600"></i><span>Fiş taranıyor ve tutar/tarih okunuyor...</span>';
+
+            try {
+                const { data: { text } } = await Tesseract.recognize(file, 'tur+eng');
+                const lines = (text || '').split('\n').map(l => l.trim()).filter(Boolean);
+
+                // Tarih yakala
+                let foundDate = null;
+                for (const line of lines) {
+                    const d = extractDateFromText(line);
+                    if (d) { foundDate = d.iso; break; }
+                }
+
+                // Toplam tutarı yakala
+                let foundTotal = null;
+                for (let i = lines.length - 1; i >= 0; i--) {
+                    const upper = lines[i].toLocaleUpperCase('tr-TR');
+                    if (/(TOPLAM|GENEL\s*TOPLAM|TOP\b|TOTAL|ÖDENECEK|TUTAR)/.test(upper)) {
+                        const amts = extractFlexibleAmountsFromText(lines[i]);
+                        if (amts.length > 0) {
+                            foundTotal = amts[amts.length - 1].val;
+                            break;
+                        }
+                    }
+                }
+                if (foundTotal === null) {
+                    const allAmts = extractFlexibleAmountsFromText(text || '').map(a => a.val).filter(v => v > 0 && v < 1000000);
+                    if (allAmts.length > 0) foundTotal = Math.max(...allAmts);
+                }
+
+                // Mağaza adı (genellikle ilk anlamlı satır)
+                const merchantLine = lines.find(l => l.length >= 3 && !/^\d/.test(l) && !/(TARİH|SAAT|FİŞ|NO:|VERGİ)/i.test(l)) || '';
+
+                if (foundTotal !== null) document.getElementById('exp-amount').value = foundTotal.toFixed(2);
+                if (foundDate) document.getElementById('exp-date').value = foundDate;
+                if (merchantLine) document.getElementById('exp-desc').value = merchantLine.slice(0, 45);
+
+                statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Fiş okundu${foundTotal ? ': <strong>' + formatCurrency(foundTotal) + '</strong>' : ''}. Bilgileri kontrol edip kaydedebilirsiniz.</span>`;
+            } catch (err) {
+                console.error('OCR hatası:', err);
+                statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-500"></i><span>Fiş net okunamadı. Daha net bir fotoğraf çekebilir veya bilgileri elle girebilirsiniz.</span>';
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function saveUnifiedExpense(event) {
+            event.preventDefault();
+            const sourceType = document.getElementById('exp-source-type').value;
+            const targetId = document.getElementById('exp-target-id').value;
+            const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
+            const date = document.getElementById('exp-date').value || toISODateString(new Date());
+            const description = document.getElementById('exp-desc').value.trim();
+
+            if (!targetId) {
+                showToast('Lütfen harcamanın düşüleceği kartı veya hesabı seçin.', 'error');
+                return;
+            }
+            if (amount <= 0) {
+                showToast('Lütfen geçerli bir harcama tutarı girin.', 'error');
+                return;
+            }
+
+            if (sourceType === 'card') {
+                const card = creditCards.find(c => c.id === targetId);
+                if (!card) return;
+                if (!Array.isArray(card.recentSpends)) card.recentSpends = [];
+                card.recentSpends.unshift({
+                    id: 'spend-' + Date.now(),
+                    amount: Number(amount.toFixed(2)),
+                    description,
+                    date
+                });
+                card.singleDebt = Number(((Number(card.singleDebt) || 0) + amount).toFixed(2));
+                saveCardsToStorage();
+                expandedBanks.clear();
+                expandedBanks.add(card.bankName);
+                showToast(`${card.bankName} ${card.cardName} kartına ${formatCurrency(amount)} eklendi.`, 'success');
+            } else if (sourceType === 'kmh') {
+                const kmh = kmhAccounts.find(k => k.id === targetId);
+                if (!kmh) return;
+                kmh.usedAmount = Number(((Number(kmh.usedAmount) || 0) + amount).toFixed(2));
+                saveKmhToStorage();
+                expandedBanks.clear();
+                expandedBanks.add(kmh.bankName);
+                showToast(`${kmh.bankName} KMH hesabına ${formatCurrency(amount)} kullanım eklendi.`, 'success');
+            } else {
+                const acc = bankAccounts.find(a => a.id === targetId);
+                if (!acc) return;
+                expandedBanks.clear();
+                expandedBanks.add(acc.bankName);
+                showToast(`${acc.bankName} (${acc.title}) hesabından ${formatCurrency(amount)} harcama kaydedildi.`, 'success');
+            }
+
+            closeExpenseEntryModal();
+            renderApp();
         }
 
         function openCardModalForBank(bankName) {
