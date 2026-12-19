@@ -1720,6 +1720,9 @@
         const CLOUD_CONFIG_KEY = 'kreditrack_firebase_cfg_v1';
         const CLOUD_SAVED_PROFILE_KEY = 'kreditrack_firebase_profile_v1';
         const CLOUD_ENABLED_KEY = 'kreditrack_cloud_enabled_v1';
+        const CLOUD_LAST_ACTIVE_KEY = 'kreditrack_cloud_last_active_v1';
+        const CLOUD_IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 dakika (milisaniye)
+        let cloudIdleTimer = null;
 
         const DEFAULT_CLOUD_CONFIG = {
             dbUrl: 'https://banka-kredi-takip-default-rtdb.europe-west1.firebasedatabase.app',
@@ -1830,13 +1833,62 @@
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
-            // Her açılışta güvenlik için Bulut Pasif başlar
+            setupCloudIdleActivityListeners();
+
+            const enabledFlag = localStorage.getItem(CLOUD_ENABLED_KEY);
+            const lastActive = parseInt(localStorage.getItem(CLOUD_LAST_ACTIVE_KEY) || '0', 10);
+            const isWithinTimeout = lastActive > 0 && (Date.now() - lastActive) < CLOUD_IDLE_TIMEOUT_MS;
+
+            if (enabledFlag === 'true' && isWithinTimeout) {
+                loadCloudConfig();
+                if (cloudConfig && cloudConfig.dbUrl) {
+                    touchCloudSessionActivity();
+                    updateCloudUI();
+                    loadLoans();
+                    loadKmhAccounts();
+                    loadCreditCards();
+                    loadBankAccounts();
+                    loadCustomBanks();
+                    renderApp();
+                    await pullFromCloud(true);
+                    return;
+                }
+            }
+
+            // Süre dolmuşsa veya daha önce açılmamışsa Bulut Pasif başlar
             localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
+            localStorage.removeItem(CLOUD_LAST_ACTIVE_KEY);
             cloudConfig = null;
             updateCloudUI();
             wipeAllLocalData();
             renderApp();
         });
+
+        function setupCloudIdleActivityListeners() {
+            const events = ['click', 'keydown', 'touchstart', 'scroll', 'input'];
+            let lastRecorded = 0;
+            const onActivity = () => {
+                if (!cloudConfig || !cloudConfig.dbUrl) return;
+                const now = Date.now();
+                // Performans için saniyede en fazla 1 kez süreyi güncelle
+                if (now - lastRecorded > 1000) {
+                    lastRecorded = now;
+                    touchCloudSessionActivity();
+                }
+            };
+            events.forEach(evt => window.addEventListener(evt, onActivity, { passive: true }));
+        }
+
+        function touchCloudSessionActivity() {
+            if (!cloudConfig || !cloudConfig.dbUrl) return;
+            localStorage.setItem(CLOUD_LAST_ACTIVE_KEY, String(Date.now()));
+            if (cloudIdleTimer) clearTimeout(cloudIdleTimer);
+            cloudIdleTimer = setTimeout(() => {
+                if (cloudConfig && cloudConfig.dbUrl) {
+                    disconnectCloud(true);
+                }
+            }, CLOUD_IDLE_TIMEOUT_MS);
+        }
 
         function loadCustomBanks() {
             try {
@@ -2030,19 +2082,34 @@
             localStorage.setItem(CLOUD_ENABLED_KEY, 'true');
             localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
             localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify(cloudConfig));
+            touchCloudSessionActivity();
             updateCloudUI();
             closeCloudModal();
 
             showToast(`${cloudConfig.vaultName} kasasına bağlanılıyor...`, 'info');
-            const pulled = await pullFromCloud(false);
-            if (!pulled) {
-                loadLoans();
-                loadKmhAccounts();
-                loadCreditCards();
-                loadBankAccounts();
-                loadCustomBanks();
-                renderApp();
-                await pushToCloud();
+        function disconnectCloud(isAutoTimeout = false) {
+            if (cloudIdleTimer) {
+                clearTimeout(cloudIdleTimer);
+                cloudIdleTimer = null;
+            }
+            if (cloudConfig && cloudConfig.dbUrl) {
+                localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify({
+                    dbUrl: cloudConfig.dbUrl,
+                    apiKey: cloudConfig.apiKey
+                }));
+            }
+            cloudConfig = null;
+            localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
+            localStorage.removeItem(CLOUD_LAST_ACTIVE_KEY);
+            localStorage.removeItem(CLOUD_CONFIG_KEY);
+            wipeAllLocalData();
+            updateCloudUI();
+            closeCloudModal();
+            renderApp();
+            if (isAutoTimeout) {
+                showToast('5 dakika işlem yapılmadığı için bulut bağlantısı kilitlendi ve veriler gizlendi.', 'info');
+            } else {
+                showToast('Bulut bağlantısı kesildi ve ekrandaki veriler sıfırlandı.', 'info');
             }
         }
 
