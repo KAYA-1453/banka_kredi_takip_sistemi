@@ -1465,13 +1465,17 @@
 
         function loadCloudConfig() {
             try {
-                if (localStorage.getItem(CLOUD_ENABLED_KEY) === 'false') {
-                    cloudConfig = null; updateCloudUI(); return;
+                if (localStorage.getItem(CLOUD_ENABLED_KEY) !== 'true') {
+                    cloudConfig = null;
+                    updateCloudUI();
+                    return;
                 }
                 const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
                 cloudConfig = raw ? JSON.parse(raw) : getSavedBaseProfile();
                 localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify(cloudConfig));
-            } catch (e) { cloudConfig = { ...DEFAULT_CLOUD_CONFIG }; }
+            } catch (e) {
+                cloudConfig = null;
+            }
             updateCloudUI();
         }
 
