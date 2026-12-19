@@ -127,55 +127,55 @@
     <!-- ===================================================================== -->
     <!-- ANA PANEL (BULUT AKTİF OLUNCA GÖRÜNÜR) -->
     <!-- ===================================================================== -->
-    <main id="app-dashboard" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 pb-24 sm:pb-10">
+    <main id="app-dashboard" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5 sm:space-y-6 pb-24 sm:pb-10">
 
         <!-- Özet Kartları -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
                 <div class="flex justify-between items-start">
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Toplam Kalan Borç</p>
-                        <h2 id="stat-remaining-debt" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1.5">₺0,00</h2>
+                        <h2 id="stat-remaining-debt" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">₺0,00</h2>
                     </div>
                     <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl"><i class="fa-solid fa-scale-unbalanced-flip text-lg"></i></div>
                 </div>
-                <p id="stat-remaining-principal" class="text-xs text-slate-500 mt-2.5"></p>
+                <p id="stat-remaining-principal" class="text-xs text-slate-500 mt-2"></p>
             </div>
 
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
                 <div class="flex justify-between items-start">
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Bu Ay Ödenecek Tutar</p>
-                        <h2 id="stat-monthly-burden" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1.5">₺0,00</h2>
+                        <h2 id="stat-monthly-burden" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1">₺0,00</h2>
                     </div>
                     <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl"><i class="fa-solid fa-calendar-check text-lg"></i></div>
                 </div>
-                <p id="stat-monthly-detail" class="text-xs text-slate-500 mt-2.5"></p>
+                <p id="stat-monthly-detail" class="text-xs text-slate-500 mt-2"></p>
             </div>
 
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
                 <div class="flex justify-between items-start">
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Kredi Kartı Toplam Borcu</p>
-                        <h2 id="stat-cc-debt" class="text-2xl sm:text-3xl font-extrabold text-purple-600 mt-1.5">₺0,00</h2>
+                        <h2 id="stat-cc-debt" class="text-2xl sm:text-3xl font-extrabold text-purple-600 mt-1">₺0,00</h2>
                     </div>
                     <div class="p-2.5 bg-purple-50 text-purple-600 rounded-xl"><i class="fa-solid fa-credit-card text-lg"></i></div>
                 </div>
-                <p id="stat-cc-limit-info" class="text-xs text-slate-500 mt-2.5"></p>
+                <p id="stat-cc-limit-info" class="text-xs text-slate-500 mt-2"></p>
             </div>
 
-            <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-md">
+            <div class="bg-navy-900 text-white rounded-2xl p-4 sm:p-5 shadow-md">
                 <div class="flex justify-between items-start">
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kredi İlerleme / KMH</p>
-                        <div class="flex items-baseline gap-2 mt-1.5">
+                        <div class="flex items-baseline gap-2 mt-1">
                             <h2 id="stat-progress-percent" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">%0</h2>
                             <span id="stat-kmh-mini" class="text-[11px] text-sky-300 bg-navy-800 px-2 py-0.5 rounded-full">KMH: ₺0</span>
                         </div>
                     </div>
                     <div class="p-2.5 bg-emerald-500/20 text-emerald-400 rounded-xl"><i class="fa-solid fa-chart-pie text-lg"></i></div>
                 </div>
-                <div class="w-full bg-navy-800 rounded-full h-2 mt-3.5 overflow-hidden">
+                <div class="w-full bg-navy-800 rounded-full h-2 mt-3 overflow-hidden">
                     <div id="stat-progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
             </div>
@@ -860,15 +860,15 @@
 
                 return `
                 <div class="bg-white rounded-2xl shadow-sm border ${isExp ? 'border-navy-900' : 'border-slate-200'} overflow-hidden">
-                    <div onclick="toggleBankAccordion('${safeB}')" class="p-4 cursor-pointer flex flex-wrap items-center justify-between gap-3 ${isExp ? 'bg-navy-900 text-white' : 'bg-white text-navy-900 hover:bg-slate-50'} transition">
+                    <div onclick="toggleBankAccordion('${safeB}')" class="p-4 cursor-pointer flex items-center justify-between gap-3 ${isExp ? 'bg-navy-900 text-white' : 'bg-white text-navy-900 hover:bg-slate-50'} transition">
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-10 h-10 rounded-xl ${isExp ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-100 text-navy-900'} flex items-center justify-center font-extrabold text-sm shrink-0">${escapeHTML(b.name.substring(0, 2).toUpperCase())}</div>
                             <div class="min-w-0">
                                 <h3 class="font-extrabold text-base truncate">${escapeHTML(b.name)}</h3>
-                                <p class="text-[11px] ${isExp ? 'text-slate-300' : 'text-slate-500'}">Kredi: ${formatCurrency(b.lRem)} • Kart: ${formatCurrency(b.cDebt)} • KMH: ${formatCurrency(b.kDebt)}</p>
+                                <p class="text-[11px] ${isExp ? 'text-slate-300' : 'text-slate-500'} truncate">Kredi: ${formatCurrency(b.lRem)} • Kart: ${formatCurrency(b.cDebt)} • KMH: ${formatCurrency(b.kDebt)}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 ml-auto">
+                        <div class="flex items-center gap-2.5 shrink-0">
                             <div class="text-right">
                                 <span class="text-[10px] text-slate-400 block">Toplam Borç</span>
                                 <span class="text-base font-extrabold ${isExp ? 'text-emerald-400' : 'text-navy-900'}">${formatCurrency(b.totalDebt)}</span>
@@ -911,11 +911,11 @@
                                 const used = Number(k.usedAmount) || 0, lim = Number(k.limit) || 0;
                                 return `
                                 <div class="bg-white rounded-xl p-3.5 border space-y-2">
-                                    <div class="flex justify-between items-start">
-                                        <div><div class="font-bold text-sm text-navy-900">${escapeHTML(k.label || 'KMH')}</div><div class="text-[11px] text-slate-500">Tahmini Faiz: ${formatCurrency(kmhInterest(used, k.monthlyRate))}/ay</div></div>
-                                        <button onclick="askDelete('kmh','${k.id}')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                    <div class="flex justify-between items-start gap-2">
+                                        <div class="min-w-0"><div class="font-bold text-sm text-navy-900 truncate">${escapeHTML(k.label || 'KMH')}</div><div class="text-[11px] text-slate-500">Tahmini Faiz: ${formatCurrency(kmhInterest(used, k.monthlyRate))}/ay</div></div>
+                                        <button onclick="askDelete('kmh','${k.id}')" class="text-slate-400 hover:text-rose-600 p-1 shrink-0"><i class="fa-solid fa-trash-can text-xs"></i></button>
                                     </div>
-                                    <div class="grid grid-cols-3 text-xs bg-slate-50 p-2 rounded-lg">
+                                    <div class="grid grid-cols-3 text-xs bg-slate-50 p-2.5 rounded-lg">
                                         <div><span class="text-[10px] text-slate-400 block">Limit</span><strong>${formatCurrency(lim)}</strong></div>
                                         <div><span class="text-[10px] text-slate-400 block">Borç</span><strong class="text-rose-600">${formatCurrency(used)}</strong></div>
                                         <div class="text-right"><span class="text-[10px] text-slate-400 block">Kalan</span><strong class="text-emerald-600">${formatCurrency(Math.max(0, lim - used))}</strong></div>
@@ -926,7 +926,7 @@
                         </div>` : ''}
 
                         ${b.cards.length > 0 ? `
-                        <div class="space-y-2">
+                        <div class="space-y-2.5">
                             <h4 class="text-[11px] font-bold uppercase text-purple-800">Kredi Kartları (${b.cards.length})</h4>
                             ${b.cards.map(c => {
                                 const s = calculateCardSummary(c);
@@ -934,32 +934,43 @@
                                 const estMinInterest = s.statement > s.minDue ? (s.statement - s.minDue) * 0.0425 * 1.3 : 0;
                                 return `
                                 <div class="bg-white rounded-xl p-4 border space-y-3">
-                                    <div class="flex justify-between items-start gap-2">
-                                        <div class="min-w-0">
-                                            <div class="font-bold text-sm text-navy-900 truncate">${escapeHTML(c.cardName)}</div>
-                                            <div class="text-[11px] text-slate-500">Kesim: ${c.cutoffDay} • Son Ödeme: ${c.dueDay}</div>
+                                    <!-- Satır 1: Kart Adı (Tam Genişlik) + Sağda Sabit Düzenle/Sil -->
+                                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                                        <div class="font-bold text-sm sm:text-base text-navy-900 truncate">${escapeHTML(c.cardName)}</div>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <button onclick="editCard('${c.id}')" class="p-1.5 text-slate-500 hover:bg-slate-100 rounded-lg" title="Düzenle"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                            <button onclick="askDelete('card','${c.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="Sil"><i class="fa-solid fa-trash-can text-xs"></i></button>
                                         </div>
-                                        <div class="flex items-start gap-2 shrink-0">
-                                            <div class="text-right">
-                                                <span class="text-[10px] text-slate-400 block">Dönem Borcu</span>
-                                                <span class="text-base font-extrabold text-purple-700">${formatCurrency(s.statement)}</span>
-                                                <span class="inline-block whitespace-nowrap text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full mt-0.5">Asgari (${s.isManual ? 'Özel' : '%' + s.autoRatePercent}): ${formatCurrency(s.minDue)}</span>
-                                            </div>
-                                            <div class="flex flex-col gap-0.5 -mr-1">
-                                                <button onclick="editCard('${c.id}')" class="p-1.5 text-slate-500 hover:bg-slate-100 rounded-lg" title="Düzenle"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
-                                                <button onclick="askDelete('card','${c.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="Sil"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                    </div>
+
+                                    <!-- Satır 2: Kesim / Son Ödeme (Sol) + Dönem Borcu / Asgari (Sağ) -->
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div class="text-[11px] text-slate-500 space-y-0.5">
+                                            <div>Kesim: <strong class="text-slate-700">${c.cutoffDay}</strong></div>
+                                            <div>Son Ödeme: <strong class="text-slate-700">${c.dueDay}</strong></div>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="text-[10px] text-slate-400 block">Dönem Borcu</span>
+                                            <span class="text-lg font-extrabold text-purple-700 leading-tight">${formatCurrency(s.statement)}</span>
+                                            <div>
+                                                <span class="inline-block whitespace-nowrap text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full mt-1">Asgari (${s.isManual ? 'Özel' : '%' + s.autoRatePercent}): ${formatCurrency(s.minDue)}</span>
                                             </div>
                                         </div>
                                     </div>
+
+                                    <!-- Limit Çubuğu -->
                                     <div>
-                                        <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>Limit Kullanımı: <strong>%${pct}</strong></span><span>Kalan: ${formatCurrency(s.available)}</span></div>
+                                        <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>Limit Kullanımı: <strong>%${pct}</strong></span><span>Kalan: <strong class="text-emerald-700">${formatCurrency(s.available)}</strong></span></div>
                                         <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden"><div class="${pct >= 85 ? 'bg-rose-500' : 'bg-purple-600'} h-2 rounded-full" style="width:${pct}%"></div></div>
                                     </div>
-                                    ${estMinInterest > 10 ? `<p class="text-[10px] text-amber-700 bg-amber-50 px-2.5 py-1.5 rounded-lg">Asgari ödenirse kalan borca tahmini aylık faiz+vergi: <strong>${formatCurrency(estMinInterest)}</strong></p>` : ''}
-                                    <div class="flex flex-wrap gap-1.5">
-                                        <button onclick="openExpenseEntryModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold">Anlık Harcama</button>
-                                        ${s.minDue > 0 ? `<button onclick="payCardMin('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold">Asgari Öde</button>` : ''}
-                                        ${s.statement > 0 ? `<button onclick="payCardFull('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Dönem Borcunu Öde</button>` : ''}
+
+                                    ${estMinInterest > 10 ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-100 px-3 py-1.5 rounded-lg">Asgari ödenirse kalan borca tahmini aylık faiz+vergi: <strong>${formatCurrency(estMinInterest)}</strong></p>` : ''}
+
+                                    <!-- Dengeli Buton Izgarası -->
+                                    <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 pt-0.5">
+                                        <button onclick="openExpenseEntryModal()" class="py-2 px-3 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition">Anlık Harcama</button>
+                                        ${s.minDue > 0 ? `<button onclick="payCardMin('${c.id}')" class="py-2 px-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">Asgari Öde</button>` : ''}
+                                        ${s.statement > 0 ? `<button onclick="payCardFull('${c.id}')" class="${s.minDue > 0 ? 'col-span-2' : ''} py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Dönem Borcunu Öde</button>` : ''}
                                     </div>
                                 </div>`;
                             }).join('')}
@@ -973,15 +984,21 @@
                                 const pct = Math.round((l.paidInstallments / l.totalInstallments) * 100);
                                 return `
                                 <div class="bg-white rounded-xl p-4 border space-y-2.5">
-                                    <div class="flex justify-between items-start">
-                                        <div><span class="text-[10px] font-semibold bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full">${escapeHTML(l.loanType)}</span><div class="text-xs text-slate-500 mt-1">Anapara: ${formatCurrency(l.principal)} • Ödenen: ${l.paidInstallments}/${l.totalInstallments}</div></div>
-                                        <div class="text-right"><span class="text-[10px] text-slate-400 block">Aylık Taksit</span><strong class="text-base text-navy-900">${formatCurrency(l.monthlyInstallment)}</strong></div>
+                                    <div class="flex justify-between items-start gap-2">
+                                        <div>
+                                            <span class="text-[10px] font-semibold bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full">${escapeHTML(l.loanType)}</span>
+                                            <div class="text-xs text-slate-500 mt-1.5">Anapara: ${formatCurrency(l.principal)} • Ödenen: <strong>${l.paidInstallments}/${l.totalInstallments}</strong></div>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <span class="text-[10px] text-slate-400 block">Aylık Taksit</span>
+                                            <strong class="text-base text-navy-900">${formatCurrency(l.monthlyInstallment)}</strong>
+                                        </div>
                                     </div>
                                     <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden"><div class="bg-navy-900 h-2 rounded-full" style="width:${pct}%"></div></div>
                                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                                         <span>Kalan: <strong class="text-rose-600">${formatCurrency(rem * l.monthlyInstallment)}</strong> (${rem} ay)</span>
-                                        <div class="flex gap-1.5">
-                                            ${rem > 0 ? `<button onclick="payOneLoan('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">1 Taksit Öde</button>` : ''}
+                                        <div class="flex items-center gap-1.5">
+                                            ${rem > 0 ? `<button onclick="payOneLoan('${l.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">1 Taksit Öde</button>` : ''}
                                             <button onclick="askDelete('loan','${l.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button>
                                         </div>
                                     </div>
