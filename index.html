@@ -245,11 +245,17 @@
         </div>
     </main>
 
-    <!-- Mobilde Sabit Hızlı Harcama / Fiş Butonu (FAB) -->
-    <button id="mobile-fab-expense" onclick="openExpenseEntryModal()" class="hidden fixed bottom-5 right-5 z-30 bg-amber-600 hover:bg-amber-500 text-white px-4 py-3 rounded-full shadow-xl font-bold text-xs flex items-center gap-2 transition active:scale-95">
-        <i class="fa-solid fa-camera text-sm"></i>
-        <span>Fiş / Harcama</span>
-    </button>
+    <!-- Mobilde Sabit Hızlı İşlem Butonları (FAB) -->
+    <div id="mobile-fab-group" class="hidden fixed bottom-5 right-5 z-30 flex items-center gap-2">
+        <button onclick="openUnifiedPaymentModal()" class="bg-teal-600 hover:bg-teal-500 text-white px-4 py-3 rounded-full shadow-xl font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+            <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+            <span>Ödeme Yap</span>
+        </button>
+        <button onclick="openExpenseEntryModal()" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-3 rounded-full shadow-xl font-bold text-xs flex items-center gap-1.5 transition active:scale-95">
+            <i class="fa-solid fa-camera text-sm"></i>
+            <span>Fiş / Harcama</span>
+        </button>
+    </div>
 
     <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
@@ -413,6 +419,96 @@
                 <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
                     <button type="button" onclick="closeModal('cc-custom-pay-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
                     <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md">Ödemeyi İşle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: KMH (EK HESAP) ÖDEME YAPMA -->
+    <!-- ===================================================================== -->
+    <div id="kmh-pay-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-wallet text-sky-400"></i>
+                        <span>KMH Borç Ödeme</span>
+                    </h3>
+                    <p id="kmh-pay-subtitle" class="text-[11px] text-slate-400 mt-0.5"></p>
+                </div>
+                <button onclick="closeModal('kmh-pay-modal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="submitKmhPay(event)" class="p-5 space-y-4">
+                <input type="hidden" id="kmh-pay-id">
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 flex items-center justify-between text-xs">
+                    <span class="text-sky-900 font-medium">Mevcut KMH Borcu:</span>
+                    <strong id="kmh-pay-current" class="text-rose-600 text-sm">₺0,00</strong>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ödeyeceğiniz Tutar (₺) *</label>
+                    <input type="number" id="kmh-pay-amount" step="0.01" min="0.01" required placeholder="0,00" oninput="previewKmhPay()"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-lg font-extrabold text-navy-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                    <div class="flex gap-1.5 mt-2">
+                        <button type="button" onclick="fillKmhPayPreset('interest')" class="flex-1 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold transition">Aylık Faiz</button>
+                        <button type="button" onclick="fillKmhPayPreset('half')" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition">Yarısı</button>
+                        <button type="button" onclick="fillKmhPayPreset('full')" class="flex-1 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-semibold transition">Tamamı</button>
+                    </div>
+                </div>
+
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 flex items-center justify-between text-xs">
+                    <span class="text-emerald-900 font-medium">Ödeme Sonrası Kalan Borç:</span>
+                    <strong id="kmh-pay-remaining" class="text-emerald-800 text-sm">₺0,00</strong>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('kmh-pay-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-md">Ödemeyi İşle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: HIZLI ÖDEME YAP (KREDİ KARTI & KMH SEÇİMLİ) -->
+    <!-- ===================================================================== -->
+    <div id="unified-payment-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-hand-holding-dollar text-teal-400"></i><span>Ödeme Yap</span></h3>
+                <button onclick="closeModal('unified-payment-modal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="submitUnifiedPayment(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nereye Ödeme Yapacaksınız? *</label>
+                    <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                        <button type="button" id="pay-src-card" onclick="setUnifiedPayType('card')" class="py-2.5 rounded-xl border bg-purple-600 text-white border-purple-600 shadow-sm transition">Kredi Kartı</button>
+                        <button type="button" id="pay-src-kmh" onclick="setUnifiedPayType('kmh')" class="py-2.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 transition">KMH (Ek Hesap)</button>
+                    </div>
+                    <input type="hidden" id="pay-source-type" value="card">
+                </div>
+
+                <div>
+                    <label id="pay-target-label" class="block text-xs font-semibold text-slate-700 mb-1.5">Hangi Kredi Kartına? *</label>
+                    <select id="pay-target-id" onchange="refreshUnifiedPayPresets()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold"></select>
+                </div>
+
+                <div id="pay-info-box" class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between text-xs">
+                    <span id="pay-info-label" class="text-slate-600">Mevcut Borç:</span>
+                    <strong id="pay-info-value" class="text-navy-900 text-sm">₺0,00</strong>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ödeme Tutarı (₺) *</label>
+                    <input type="number" id="pay-amount" step="0.01" min="0.01" required placeholder="0,00"
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-lg font-extrabold text-navy-900 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <div id="pay-presets-row" class="flex gap-1.5 mt-2"></div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('unified-payment-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
+                    <button type="submit" class="px-6 py-2 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white shadow-md">Ödemeyi Kaydet</button>
                 </div>
             </form>
         </div>
@@ -599,7 +695,7 @@
     <div id="kmh-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
-                <h3 class="text-base font-bold">Ek Hesap (KMH)</h3>
+                <h3 id="kmh-modal-title" class="text-base font-bold">Ek Hesap (KMH)</h3>
                 <button onclick="closeModal('kmh-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <form id="kmh-form" onsubmit="saveKmh(event)" class="p-5 space-y-3.5">
@@ -745,7 +841,7 @@
             document.getElementById('app-dashboard').classList.toggle('hidden', !isOnline);
             document.getElementById('header-add-bank-btn').classList.toggle('hidden', !isOnline);
             document.getElementById('header-add-bank-btn').classList.toggle('flex', isOnline);
-            document.getElementById('mobile-fab-expense').classList.toggle('hidden', !isOnline);
+            document.getElementById('mobile-fab-group').classList.toggle('hidden', !isOnline);
 
             document.getElementById('cloud-btn-text').textContent = isOnline ? 'Bulut Aktif' : 'Bulut Pasif';
             const dot = document.getElementById('cloud-dot');
@@ -1027,16 +1123,35 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                             ${b.kmhs.map(k => {
                                 const used = Number(k.usedAmount) || 0, lim = Number(k.limit) || 0;
+                                const pct = lim > 0 ? Math.min(100, Math.round((used / lim) * 100)) : 0;
                                 return `
-                                <div class="bg-white rounded-xl p-3.5 border space-y-2">
+                                <div class="bg-white rounded-xl p-3.5 border space-y-2.5">
                                     <div class="flex justify-between items-start gap-2">
-                                        <div class="min-w-0"><div class="font-bold text-sm text-navy-900 truncate">${escapeHTML(k.label || 'KMH')}</div><div class="text-[11px] text-slate-500">Tahmini Faiz: ${formatCurrency(kmhInterest(used, k.monthlyRate))}/ay</div></div>
-                                        <button onclick="askDelete('kmh','${k.id}')" class="text-slate-400 hover:text-rose-600 p-1 shrink-0"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-sm text-navy-900 truncate">${escapeHTML(k.label || 'KMH')}</div>
+                                            <div class="text-[11px] text-slate-500">Tahmini Faiz: ${formatCurrency(kmhInterest(used, k.monthlyRate))}/ay</div>
+                                        </div>
+                                        <div class="flex items-center gap-1 shrink-0">
+                                            <button onclick="editKmh('${k.id}')" class="p-1 text-slate-500 hover:bg-slate-100 rounded-lg" title="Düzenle"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                            <button onclick="askDelete('kmh','${k.id}')" class="p-1 text-slate-400 hover:text-rose-600 rounded-lg" title="Sil"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                        </div>
                                     </div>
                                     <div class="grid grid-cols-3 text-xs bg-slate-50 p-2.5 rounded-lg">
                                         <div><span class="text-[10px] text-slate-400 block">Limit</span><strong>${formatCurrency(lim)}</strong></div>
                                         <div><span class="text-[10px] text-slate-400 block">Borç</span><strong class="text-rose-600">${formatCurrency(used)}</strong></div>
                                         <div class="text-right"><span class="text-[10px] text-slate-400 block">Kalan</span><strong class="text-emerald-600">${formatCurrency(Math.max(0, lim - used))}</strong></div>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden"><div class="${pct >= 85 ? 'bg-rose-500' : 'bg-sky-500'} h-1.5 rounded-full" style="width:${pct}%"></div></div>
+                                    <div class="grid ${used > 0 ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">
+                                        <button onclick="openExpenseEntryModal('kmh', '${k.id}')" class="py-2 px-3 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                            <span>Harcama</span>
+                                        </button>
+                                        ${used > 0 ? `
+                                        <button onclick="openKmhPayModal('${k.id}')" class="py-2 px-3 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-hand-holding-dollar text-[11px]"></i>
+                                            <span>Ödeme</span>
+                                        </button>` : ''}
                                     </div>
                                 </div>`;
                             }).join('')}
@@ -1186,11 +1301,163 @@
         }
         function formatIbanInput(el) { el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 26).replace(/(.{4})/g, '$1 ').trim(); }
 
-        function openKmhFor(b) { document.getElementById('kmh-form').reset(); document.getElementById('kmh-id').value = ''; document.getElementById('kmh-bank-name').value = b; document.getElementById('kmh-modal').classList.remove('hidden'); }
+        function openKmhFor(b) { document.getElementById('kmh-form').reset(); document.getElementById('kmh-id').value = ''; document.getElementById('kmh-modal-title').textContent = 'Yeni Ek Hesap (KMH)'; document.getElementById('kmh-bank-name').value = b; document.getElementById('kmh-modal').classList.remove('hidden'); }
+        function editKmh(id) {
+            const k = kmhAccounts.find(x => x.id === id); if (!k) return;
+            document.getElementById('kmh-id').value = k.id;
+            document.getElementById('kmh-modal-title').textContent = 'Ek Hesap (KMH) Düzenle';
+            document.getElementById('kmh-bank-name').value = k.bankName;
+            document.getElementById('kmh-label').value = k.label || '';
+            document.getElementById('kmh-limit').value = k.limit || 0;
+            document.getElementById('kmh-used').value = k.usedAmount || 0;
+            document.getElementById('kmh-rate').value = k.monthlyRate || 4.25;
+            document.getElementById('kmh-modal').classList.remove('hidden');
+        }
         function saveKmh(e) {
             e.preventDefault();
-            kmhAccounts.unshift({ id: 'kmh-' + Date.now(), bankName: document.getElementById('kmh-bank-name').value.trim(), label: document.getElementById('kmh-label').value.trim(), limit: parseFloat(document.getElementById('kmh-limit').value) || 0, usedAmount: parseFloat(document.getElementById('kmh-used').value) || 0, monthlyRate: parseFloat(document.getElementById('kmh-rate').value) || 4.25 });
-            saveAll(); closeModal('kmh-modal'); renderApp();
+            const id = document.getElementById('kmh-id').value;
+            const data = {
+                id: id || ('kmh-' + Date.now()),
+                bankName: document.getElementById('kmh-bank-name').value.trim(),
+                label: document.getElementById('kmh-label').value.trim(),
+                limit: parseFloat(document.getElementById('kmh-limit').value) || 0,
+                usedAmount: parseFloat(document.getElementById('kmh-used').value) || 0,
+                monthlyRate: parseFloat(document.getElementById('kmh-rate').value) || 4.25
+            };
+            if (id) { const idx = kmhAccounts.findIndex(x => x.id === id); if (idx !== -1) kmhAccounts[idx] = { ...kmhAccounts[idx], ...data }; }
+            else kmhAccounts.unshift(data);
+            saveAll(); closeModal('kmh-modal'); renderApp(); showToast('KMH bilgileri kaydedildi.', 'success');
+        }
+
+        // KMH ÖDEME MODALI FONKSİYONLARI
+        function openKmhPayModal(id) {
+            const k = kmhAccounts.find(x => x.id === id); if (!k) return;
+            document.getElementById('kmh-pay-id').value = k.id;
+            document.getElementById('kmh-pay-subtitle').textContent = `${k.bankName} - ${k.label || 'KMH'}`;
+            document.getElementById('kmh-pay-current').textContent = formatCurrency(k.usedAmount);
+            document.getElementById('kmh-pay-amount').value = '';
+            previewKmhPay();
+            document.getElementById('kmh-pay-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('kmh-pay-amount').focus(), 50);
+        }
+        function fillKmhPayPreset(type) {
+            const id = document.getElementById('kmh-pay-id').value;
+            const k = kmhAccounts.find(x => x.id === id); if (!k) return;
+            const used = Number(k.usedAmount) || 0;
+            let amt = 0;
+            if (type === 'interest') amt = kmhInterest(used, k.monthlyRate);
+            else if (type === 'half') amt = used / 2;
+            else if (type === 'full') amt = used;
+            document.getElementById('kmh-pay-amount').value = amt > 0 ? amt.toFixed(2) : '';
+            previewKmhPay();
+        }
+        function previewKmhPay() {
+            const id = document.getElementById('kmh-pay-id').value;
+            const k = kmhAccounts.find(x => x.id === id); if (!k) return;
+            const amt = parseFloat(document.getElementById('kmh-pay-amount').value) || 0;
+            document.getElementById('kmh-pay-remaining').textContent = formatCurrency(Math.max(0, (Number(k.usedAmount) || 0) - amt));
+        }
+        function submitKmhPay(e) {
+            e.preventDefault();
+            const id = document.getElementById('kmh-pay-id').value;
+            const k = kmhAccounts.find(x => x.id === id); if (!k) return;
+            const amt = parseFloat(document.getElementById('kmh-pay-amount').value) || 0;
+            if (amt <= 0) { showToast('Geçerli bir ödeme tutarı girin.', 'error'); return; }
+            k.usedAmount = Math.max(0, Number(((Number(k.usedAmount) || 0) - amt).toFixed(2)));
+            saveAll(); closeModal('kmh-pay-modal'); renderApp();
+            showToast(`${k.bankName} KMH için ${formatCurrency(amt)} ödeme işlendi.`, 'success');
+        }
+
+        // HIZLI ÖDEME MODALI (KREDİ KARTI & KMH)
+        function openUnifiedPaymentModal() {
+            if (!cloudConfig) { openCloudModal(); return; }
+            document.getElementById('pay-amount').value = '';
+            setUnifiedPayType('card');
+            document.getElementById('unified-payment-modal').classList.remove('hidden');
+        }
+        function setUnifiedPayType(t) {
+            document.getElementById('pay-source-type').value = t;
+            const btnCard = document.getElementById('pay-src-card');
+            const btnKmh = document.getElementById('pay-src-kmh');
+            const label = document.getElementById('pay-target-label');
+            const sel = document.getElementById('pay-target-id');
+
+            const inactiveCls = 'py-2.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 transition';
+            btnCard.className = inactiveCls;
+            btnKmh.className = inactiveCls;
+
+            if (t === 'card') {
+                btnCard.className = 'py-2.5 rounded-xl border bg-purple-600 text-white border-purple-600 shadow-sm transition';
+                label.textContent = 'Hangi Kredi Kartına? *';
+                sel.innerHTML = creditCards.length > 0
+                    ? creditCards.map(c => `<option value="${c.id}">${escapeHTML(c.bankName)} - ${escapeHTML(c.cardName)}</option>`).join('')
+                    : '<option value="">Kayıtlı kart yok</option>';
+            } else {
+                btnKmh.className = 'py-2.5 rounded-xl border bg-sky-600 text-white border-sky-600 shadow-sm transition';
+                label.textContent = 'Hangi KMH Hesabına? *';
+                sel.innerHTML = kmhAccounts.length > 0
+                    ? kmhAccounts.map(k => `<option value="${k.id}">${escapeHTML(k.bankName)} - ${escapeHTML(k.label || 'KMH')}</option>`).join('')
+                    : '<option value="">Kayıtlı KMH yok</option>';
+            }
+            refreshUnifiedPayPresets();
+        }
+        function refreshUnifiedPayPresets() {
+            const t = document.getElementById('pay-source-type').value;
+            const id = document.getElementById('pay-target-id').value;
+            const infoLabel = document.getElementById('pay-info-label');
+            const infoVal = document.getElementById('pay-info-value');
+            const presets = document.getElementById('pay-presets-row');
+
+            if (t === 'card') {
+                const c = creditCards.find(x => x.id === id);
+                if (!c) { infoVal.textContent = '₺0,00'; presets.innerHTML = ''; return; }
+                const s = calculateCardSummary(c);
+                infoLabel.textContent = `Dönem Borcu (Asgari: ${formatCurrency(s.minDue)})`;
+                infoVal.textContent = formatCurrency(s.statement);
+                presets.innerHTML = `
+                    <button type="button" onclick="document.getElementById('pay-amount').value='${s.minDue.toFixed(2)}'" class="flex-1 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold">Asgari</button>
+                    <button type="button" onclick="document.getElementById('pay-amount').value='${(s.statement/2).toFixed(2)}'" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Yarısı</button>
+                    <button type="button" onclick="document.getElementById('pay-amount').value='${s.statement.toFixed(2)}'" class="flex-1 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-semibold">Dönem Borcu</button>
+                `;
+            } else {
+                const k = kmhAccounts.find(x => x.id === id);
+                if (!k) { infoVal.textContent = '₺0,00'; presets.innerHTML = ''; return; }
+                const used = Number(k.usedAmount) || 0;
+                const fi = kmhInterest(used, k.monthlyRate);
+                infoLabel.textContent = `Mevcut KMH Borcu`;
+                infoVal.textContent = formatCurrency(used);
+                presets.innerHTML = `
+                    <button type="button" onclick="document.getElementById('pay-amount').value='${fi.toFixed(2)}'" class="flex-1 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-semibold">Aylık Faiz</button>
+                    <button type="button" onclick="document.getElementById('pay-amount').value='${(used/2).toFixed(2)}'" class="flex-1 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Yarısı</button>
+                    <button type="button" onclick="document.getElementById('pay-amount').value='${used.toFixed(2)}'" class="flex-1 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-semibold">Tamamı</button>
+                `;
+            }
+        }
+        function submitUnifiedPayment(e) {
+            e.preventDefault();
+            const t = document.getElementById('pay-source-type').value;
+            const id = document.getElementById('pay-target-id').value;
+            const amt = parseFloat(document.getElementById('pay-amount').value) || 0;
+            if (!id || amt <= 0) { showToast('Geçerli bir seçim ve tutar girin.', 'error'); return; }
+
+            if (t === 'card') {
+                const c = creditCards.find(x => x.id === id); if (!c) return;
+                const s = calculateCardSummary(c);
+                if (amt >= s.statement - 0.01) {
+                    payCardFull(id);
+                } else {
+                    c.singleDebt = Math.max(0, Number(((Number(c.singleDebt) || 0) - amt).toFixed(2)));
+                    c.customMinPayment = amt >= s.minDue ? 0 : Math.max(0, Number((s.minDue - amt).toFixed(2)));
+                    saveAll(); renderApp();
+                    showToast(`${c.cardName} için ${formatCurrency(amt)} ödeme işlendi.`, 'success');
+                }
+            } else {
+                const k = kmhAccounts.find(x => x.id === id); if (!k) return;
+                k.usedAmount = Math.max(0, Number(((Number(k.usedAmount) || 0) - amt).toFixed(2)));
+                saveAll(); renderApp();
+                showToast(`${k.bankName} KMH için ${formatCurrency(amt)} ödeme işlendi.`, 'success');
+            }
+            closeModal('unified-payment-modal');
         }
 
         function openCardFor(b) { document.getElementById('cc-form').reset(); document.getElementById('cc-id').value = ''; document.getElementById('cc-bank-name').value = b; document.getElementById('cc-modal').classList.remove('hidden'); }
@@ -1378,12 +1645,16 @@
         }
 
         // HARCAMA & FİŞ (OCR)
-        function openExpenseEntryModal() {
+        function openExpenseEntryModal(defaultType = 'card', defaultTargetId = '') {
             if (!cloudConfig) { openCloudModal(); return; }
             document.getElementById('expense-entry-form').reset();
             document.getElementById('exp-date').value = toISODateString(new Date());
             document.getElementById('receipt-ocr-status').classList.add('hidden');
-            setExpenseSourceType('card');
+            setExpenseSourceType(defaultType);
+            if (defaultTargetId) {
+                const sel = document.getElementById('exp-target-id');
+                if (sel) sel.value = defaultTargetId;
+            }
             document.getElementById('expense-entry-modal').classList.remove('hidden');
         }
         function closeExpenseEntryModal() { closeModal('expense-entry-modal'); }
