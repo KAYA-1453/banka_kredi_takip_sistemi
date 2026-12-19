@@ -57,6 +57,8 @@
                     <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
                         KrediTrack <span class="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full font-medium">TR Finans</span>
                     </h1>
+                </div>
+            </div>
             <!-- Üst Menü: Bulut Durumu, Hızlı Harcama / Fiş Tarama ve Banka Ekle -->
             <div class="flex flex-wrap items-center gap-2.5">
                 <button onclick="openCloudModal()" id="cloud-status-btn" class="bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2" title="Firebase Bulut Senkronizasyonu">
@@ -1941,8 +1943,8 @@
                 }
                 if (footerStatus) footerStatus.textContent = `Bulut Aktif (${cloudConfig.vaultName})`;
                 if (banner) banner.classList.add('hidden');
-                if (addBankBtn) addBankBtn.classList.remove('opacity-50', 'pointer-events-none');
-                if (expenseBtn) expenseBtn.classList.remove('opacity-50', 'pointer-events-none');
+                if (addBankBtn) addBankBtn.classList.remove('opacity-60');
+                if (expenseBtn) expenseBtn.classList.remove('opacity-60');
             } else {
                 if (btnText) btnText.textContent = 'Bulut Pasif';
                 if (dot) {
@@ -1951,8 +1953,8 @@
                 }
                 if (footerStatus) footerStatus.textContent = 'Bulut Pasif (Veriler Gizlendi)';
                 if (banner) banner.classList.remove('hidden');
-                if (addBankBtn) addBankBtn.classList.add('opacity-50', 'pointer-events-none');
-                if (expenseBtn) expenseBtn.classList.add('opacity-50', 'pointer-events-none');
+                if (addBankBtn) addBankBtn.classList.add('opacity-60');
+                if (expenseBtn) expenseBtn.classList.add('opacity-60');
             }
         }
 
@@ -2544,7 +2546,7 @@
 
         function openNewBankModal() {
             if (!cloudConfig) {
-                showToast('Önce Bulut bağlantısını aktif etmelisiniz.', 'error');
+                showToast('Banka eklemek için önce Bulut bağlantısını aktif etmelisiniz.', 'error');
                 openCloudModal();
                 return;
             }
