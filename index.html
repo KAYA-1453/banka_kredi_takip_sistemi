@@ -53,7 +53,7 @@
     <!-- Toast Bildirim Alanı -->
     <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[100] flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Üst Header (Sadeleştirilmiş: Sadece Bulut, + Banka Ekle ve Harcama/Fiş) -->
+    <!-- Üst Header -->
     <header class="sticky top-0 z-40 bg-[#0b0f19]/90 backdrop-blur-md border-b border-white/10">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <!-- Logo & Başlık -->
@@ -265,6 +265,10 @@
                 </div>
 
                 <div class="grid grid-cols-1 gap-2.5">
+                    <button onclick="pullFromCloud(false)" class="w-full py-2.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 text-xs font-semibold border border-blue-500/30 transition cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        Buluttan Verileri Yeniden Çek
+                    </button>
                     <button onclick="showCloudUpdateView()" class="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold border border-white/10 transition cursor-pointer flex items-center justify-center gap-2">
                         <i class="fa-solid fa-pen-to-square text-amber-400"></i>
                         Bağlantı Bilgilerini Güncelle
@@ -452,6 +456,7 @@
         let expandedBanks = new Set();
         let allExpanded = false;
         let pendingParsedLoan = null;
+        let activeCloudPath = null; // Gerçek Firebase yolu otomatik tespit edilir
 
         // =========================================================================
         // 2. YARDIMCI FONKSİYONLAR
@@ -517,7 +522,6 @@
             return (name || 'Diğer Banka').trim();
         }
 
-        // Sayı ayrıştırıcı (hem TR 12.950,06 hem US 12,950.06 destekler)
         function parseSmartNumber(str) {
             if (typeof str === 'number') return str;
             let s = String(str || '').trim().replace(/[^\d.,-]/g, '');
@@ -525,11 +529,8 @@
             const lastComma = s.lastIndexOf(',');
             const lastDot = s.lastIndexOf('.');
             if (lastComma > -1 && lastDot > -1) {
-                if (lastComma > lastDot) {
-                    s = s.replace(/\./g, '').replace(',', '.');
-                } else {
-                    s = s.replace(/,/g, '');
-                }
+                if (lastComma > lastDot) s = s.replace(/\./g, '').replace(',', '.');
+                else s = s.replace(/,/g, '');
             } else if (lastComma > -1) {
                 const after = s.slice(lastComma + 1);
                 if (after.length === 2 || after.length === 1) s = s.replace(',', '.');
@@ -540,6 +541,21 @@
             }
             const num = parseFloat(s);
             return isNaN(num) ? 0 : num;
+        }
+
+        // Eski ve yeni tüm Firebase veri şemalarını tek formata dönüştürür
+        function normalizeCloudPayload(data) {
+            if (!data || typeof data !== 'object') return null;
+            const asArr = (val) => Array.isArray(val) ? val : (val && typeof val === 'object' ? Object.values(val) : []);
+            const loans = asArr(data.loans || data.krediler);
+            const kmhAccounts = asArr(data.kmhAccounts || data.kmh || data.ekHesaplar);
+            const creditCards = asArr(data.creditCards || data.cards || data.krediKartlari);
+            const bankAccounts = asArr(data.bankAccounts || data.accounts || data.ibans || data.hesaplar);
+            const customBanks = asArr(data.customBanks || data.banks || data.bankalar);
+            if (!loans.length && !kmhAccounts.length && !creditCards.length && !bankAccounts.length && !customBanks.length) {
+                return null;
+            }
+            return { loans, kmhAccounts, creditCards, bankAccounts, customBanks };
         }
 
         // =========================================================================
@@ -570,13 +586,12 @@
                     updateCloudUI();
                     loadLocalState();
                     renderApp();
-                    pullFromCloud(false);
+                    pullFromCloud(true);
                     return;
                 } catch (e) {
                     console.error(e);
                 }
             }
-            // Süre dolduysa veya bulut pasifse güvenli şekilde kapalı başlat
             cloudConfig = null;
             localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
             wipeAllLocalData();
@@ -714,6 +729,7 @@
 
         async function activateCloudWithConfig(newCfg) {
             cloudConfig = newCfg;
+            activeCloudPath = null;
             localStorage.setItem(CLOUD_ENABLED_KEY, 'true');
             localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
             localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify({
@@ -724,12 +740,12 @@
             updateCloudUI();
             closeCloudModal();
 
-            showToast(`${cloudConfig.vaultName} kasasına bağlanılıyor...`, 'info');
+            showToast(`${cloudConfig.vaultName} kasası aranıyor...`, 'info');
             const pulled = await pullFromCloud(false);
             if (!pulled) {
                 loadLocalState();
                 renderApp();
-                showToast(`${cloudConfig.vaultName} kasası açıldı.`, 'success');
+                showToast(`${cloudConfig.vaultName} kasasında eski veri bulunamadı veya erişim izni yok.`, 'info');
             }
         }
 
@@ -745,6 +761,7 @@
                 }));
             }
             cloudConfig = null;
+            activeCloudPath = null;
             localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
             localStorage.removeItem(CLOUD_LAST_ACTIVE_KEY);
             localStorage.removeItem(CLOUD_CONFIG_KEY);
@@ -759,36 +776,50 @@
             }
         }
 
+        // Tüm olası Firebase yollarını otomatik tarayarak eski kayıtları bulur
         async function pullFromCloud(silent = true) {
             if (!isCloudActive()) return false;
-            try {
-                const url = `${cloudConfig.dbUrl}/kreditrack/${encodeURIComponent(cloudConfig.vaultName)}.json`;
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-                if (data && typeof data === 'object') {
-                    state.loans = Array.isArray(data.loans) ? data.loans : [];
-                    state.kmhAccounts = Array.isArray(data.kmhAccounts) ? data.kmhAccounts : [];
-                    state.creditCards = Array.isArray(data.creditCards) ? data.creditCards : [];
-                    state.bankAccounts = Array.isArray(data.bankAccounts) ? data.bankAccounts : [];
-                    state.customBanks = Array.isArray(data.customBanks) ? data.customBanks : [];
-                    saveLocalState(false);
-                    renderApp();
-                    if (!silent) showToast('Bulut verileri başarıyla getirildi.', 'success');
-                    return true;
+            const vault = encodeURIComponent(cloudConfig.vaultName);
+            const candidatePaths = [
+                `/kreditrack/${vault}`,
+                `/${vault}`,
+                `/users/${vault}`,
+                `/data/${vault}`,
+                `/kreditrack_data/${vault}`
+            ];
+
+            for (const path of candidatePaths) {
+                try {
+                    const url = `${cloudConfig.dbUrl}${path}.json`;
+                    const res = await fetch(url);
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const normalized = normalizeCloudPayload(data);
+                    if (normalized) {
+                        activeCloudPath = path;
+                        state.loans = normalized.loans;
+                        state.kmhAccounts = normalized.kmhAccounts;
+                        state.creditCards = normalized.creditCards;
+                        state.bankAccounts = normalized.bankAccounts;
+                        state.customBanks = normalized.customBanks;
+                        saveLocalState(false);
+                        renderApp();
+                        if (!silent) showToast(`Bulut verileri getirildi (${path}).`, 'success');
+                        return true;
+                    }
+                } catch (e) {
+                    console.warn('Yol kontrol hatası:', path, e);
                 }
-                return false;
-            } catch (e) {
-                console.warn('Bulut okuma hatası:', e);
-                return false;
             }
+            return false;
         }
 
         async function pushToCloud(showMsg = false) {
             if (!isCloudActive()) return;
             touchCloudSessionActivity();
+            const targetPath = activeCloudPath || `/kreditrack/${encodeURIComponent(cloudConfig.vaultName)}`;
             try {
-                const url = `${cloudConfig.dbUrl}/kreditrack/${encodeURIComponent(cloudConfig.vaultName)}.json`;
+                const url = `${cloudConfig.dbUrl}${targetPath}.json`;
                 const payload = { ...state, updatedAt: Date.now() };
                 const res = await fetch(url, {
                     method: 'PUT',
@@ -859,7 +890,7 @@
                 return;
             }
             card.debt = Math.max(0, +((Number(card.debt) || 0) - minPay).toFixed(2));
-            card.manualMinPayment = 0; // Bu dönem asgari ödendi
+            card.manualMinPayment = 0;
             saveLocalState(true);
             renderApp();
             showToast(`${card.name} kartı için ${formatTRY(minPay)} asgari ödeme yapıldı.`, 'success');
@@ -898,7 +929,6 @@
             const banks = getAllBankNames();
             document.getElementById('bank-count-badge').textContent = banks.length;
 
-            // Özet Hesapları
             let totalLoanDebt = 0, totalLoanOriginal = 0, monthlyLoanDue = 0;
             state.loans.forEach(l => {
                 const remCount = Math.max(0, (Number(l.totalInstallments) || 0) - (Number(l.paidInstallments) || 0));
@@ -931,7 +961,6 @@
             document.getElementById('stat-loan-bar').style.width = `${progress}%`;
             document.getElementById('stat-kmh-sub').textContent = `KMH Borcu: ${formatTRY(totalKmhDebt)}`;
 
-            // Banka Akordeon Listesi
             const container = document.getElementById('banks-accordion-list');
             if (banks.length === 0) {
                 container.innerHTML = `
@@ -957,7 +986,6 @@
 
                 return `
                 <div class="glass-card rounded-2xl overflow-hidden border ${isOpen ? 'border-emerald-500/40' : 'border-white/10'} transition">
-                    <!-- Akordeon Başlığı -->
                     <div onclick="toggleBankAccordion('${safeBank}')" class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-white/[0.02] transition">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-xl bg-gray-800 border border-white/10 flex items-center justify-center font-bold text-sm text-emerald-400 shrink-0">${getBankInitials(bank)}</div>
@@ -983,11 +1011,8 @@
                         </div>
                     </div>
 
-                    <!-- Akordeon İçeriği (4 Ayrı Bölüm) -->
                     ${isOpen ? `
                     <div class="border-t border-white/10 p-4 space-y-4 bg-[#0e1320]/70">
-
-                        <!-- 1. Hesap & IBAN -->
                         <div class="rounded-xl bg-gray-900/70 border border-white/5 p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between gap-2">
                                 <h4 class="text-xs font-bold text-indigo-300 flex items-center gap-2">
@@ -1005,7 +1030,6 @@
                                 </div>`).join('') : '<p class="text-[11px] text-gray-500">Kayıtlı hesap yok.</p>'}
                         </div>
 
-                        <!-- 2. Ek Hesap (KMH) -->
                         <div class="rounded-xl bg-gray-900/70 border border-white/5 p-3.5 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="text-xs font-bold text-cyan-300 flex items-center gap-2">
@@ -1032,7 +1056,6 @@
                                 </div>`).join('') : '<p class="text-[11px] text-gray-500">Kayıtlı KMH yok.</p>'}
                         </div>
 
-                        <!-- 3. Kredi Kartları -->
                         <div class="rounded-xl bg-gray-900/70 border border-white/5 p-3.5 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="text-xs font-bold text-fuchsia-300 flex items-center gap-2">
@@ -1076,7 +1099,6 @@
                             }).join('') : '<p class="text-[11px] text-gray-500">Kayıtlı kredi kartı yok.</p>'}
                         </div>
 
-                        <!-- 4. Taksitli Krediler -->
                         <div class="rounded-xl bg-gray-900/70 border border-white/5 p-3.5 space-y-2.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <h4 class="text-xs font-bold text-emerald-300 flex items-center gap-2">
@@ -1112,7 +1134,6 @@
                                 </div>`;
                             }).join('') : '<p class="text-[11px] text-gray-500">Kayıtlı kredi yok.</p>'}
                         </div>
-
                     </div>` : ''}
                 </div>`;
             }).join('');
@@ -1164,9 +1185,7 @@
                 showToast('Lütfen geçerli bir banka adı girin.', 'error');
                 return;
             }
-            if (!state.customBanks.includes(name)) {
-                state.customBanks.push(name);
-            }
+            if (!state.customBanks.includes(name)) state.customBanks.push(name);
             expandedBanks.add(name);
             saveLocalState(true);
             closeModal('new-bank-modal');
@@ -1345,7 +1364,6 @@
                     fullText += content.items.map(i => i.str).join(' ') + '\n';
                 }
 
-                // Taksit satırlarını yakala (hem TR 12.950,06 hem QNB US 12,950.06)
                 const rows = [];
                 const dateRegex = /(\d{2}[./-]\d{2}[./-]\d{4})/g;
                 const chunks = fullText.split(/(?=\b\d{1,2}\s+\d{2}[./-]\d{2}[./-]\d{4}|\d{2}[./-]\d{2}[./-]\d{4})/);
@@ -1356,7 +1374,6 @@
                     const nums = (chunk.match(/\d{1,3}(?:[.,]\d{3})*[.,]\d{2}/g) || []).map(parseSmartNumber).filter(n => n > 0);
                     if (nums.length >= 2) {
                         const dateStr = dm[0].replace(/[.-]/g, '/');
-                        // QNB satırlarında ilk sayı kalan bakiye, ikinci sayı taksit tutarıdır
                         const installment = nums.length >= 3 ? nums[1] : nums[0];
                         if (installment > 50 && installment < 500000) {
                             rows.push({ date: dateStr, amount: installment });
