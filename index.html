@@ -16,7 +16,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
     <script>
         tailwind.config = {
             theme: {
@@ -33,33 +32,33 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- Üst Bildirim (Toast) Alanı -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+    <!-- Bildirim (Toast) Alanı -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- Üst Gezinme Çubuğu (Navbar) -->
+    <!-- Üst Menü (Navbar) -->
     <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="bg-emerald-500/20 border border-emerald-500/40 p-2 rounded-xl text-emerald-400 shrink-0">
                     <i class="fa-solid fa-building-columns text-lg"></i>
                 </div>
-                <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 truncate">
-                    KrediTrack
-                    <span class="hidden sm:inline text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full font-medium">TR Finans</span>
-                </h1>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-xl font-bold tracking-tight flex items-center gap-2 truncate">
+                        KrediTrack <span class="hidden sm:inline text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full font-medium">TR Finans</span>
+                    </h1>
+                </div>
             </div>
-
             <div class="flex items-center gap-2 shrink-0">
-                <button onclick="openCloudModal()" id="cloud-status-btn" class="bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-2" title="Firebase Bulut Senkronizasyonu">
+                <button onclick="openCloudModal()" id="cloud-status-btn" class="bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5" title="Firebase Bulut Senkronizasyonu">
                     <span id="cloud-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
                     <i class="fa-solid fa-cloud text-amber-400"></i>
                     <span id="cloud-btn-text" class="hidden sm:inline">Bulut Pasif</span>
                 </button>
-                <button onclick="openExpenseEntryModal()" id="header-expense-btn" class="hidden bg-amber-600 hover:bg-amber-500 text-white px-3 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-1.5" title="Fiş Taratarak veya Elle Harcama Ekle">
+                <button onclick="openExpenseEntryModal()" id="header-expense-btn" class="hidden sm:flex bg-amber-600 hover:bg-amber-500 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md transition items-center gap-1.5" title="Fiş Taratarak veya Elle Harcama Ekle">
                     <i class="fa-solid fa-camera"></i>
-                    <span class="hidden sm:inline">Harcama / Fiş</span>
+                    <span>Harcama / Fiş</span>
                 </button>
-                <button onclick="openNewBankModal()" id="header-add-bank-btn" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs font-semibold shadow-md transition flex items-center gap-1.5">
+                <button onclick="openNewBankModal()" id="header-add-bank-btn" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md transition items-center gap-1.5">
                     <i class="fa-solid fa-plus"></i>
                     <span>Banka</span>
                 </button>
@@ -68,166 +67,151 @@
     </header>
 
     <!-- ===================================================================== -->
-    <!-- KASA GİRİŞ EKRANI (BULUT PASİFKEN GÖRÜNÜR) -->
+    <!-- BULUT PASİFKEN GÖSTERİLEN MODERN KASA GİRİŞ EKRANI -->
     <!-- ===================================================================== -->
-    <section id="cloud-lock-screen" class="flex-grow flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-100 via-slate-50 to-emerald-50/40">
-        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
-            <div class="bg-navy-900 text-white px-6 py-8 text-center space-y-2.5">
-                <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center mx-auto text-2xl shadow-inner">
+    <section id="cloud-lock-screen" class="flex-grow flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-slate-50 to-emerald-50/40">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 max-w-md w-full overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-7 text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-400 flex items-center justify-center text-2xl mx-auto shadow-inner">
                     <i class="fa-solid fa-vault"></i>
                 </div>
                 <h2 class="text-xl font-extrabold tracking-tight">KrediTrack Kasa Girişi</h2>
-                <p class="text-xs text-slate-300 max-w-xs mx-auto">Verileriniz güvenlik gereği gizlidir. Devam etmek için kasa adınızı girin.</p>
+                <p class="text-xs text-slate-300 leading-relaxed">Verileriniz güvenlik gereği gizlidir. Devam etmek için kasa adınızı girin.</p>
             </div>
 
             <div class="p-6 space-y-5">
                 <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-                    <button type="button" id="lock-tab-vault" onclick="switchLockTab('vault')" class="py-2 rounded-lg bg-white text-navy-900 shadow-sm transition">
-                        Kasa Adı ile Giriş
-                    </button>
-                    <button type="button" id="lock-tab-new" onclick="switchLockTab('new')" class="py-2 rounded-lg text-slate-600 hover:text-navy-900 transition">
-                        Yeni Kullanıcı Kaydı
-                    </button>
+                    <button type="button" id="lock-tab-vault" onclick="switchLockTab('vault')" class="py-2 rounded-lg bg-white text-navy-900 shadow-sm transition">Kasa Adı ile Giriş</button>
+                    <button type="button" id="lock-tab-new" onclick="switchLockTab('new')" class="py-2 rounded-lg text-slate-600 hover:text-navy-900 transition">Yeni Kullanıcı Kaydı</button>
                 </div>
 
-                <!-- Sekme 1: Sadece Kasa Adı ile Giriş -->
-                <form id="lock-vault-form" onsubmit="loginWithVaultFromLock(event)" class="space-y-4">
+                <!-- Kasa Adı ile Giriş -->
+                <form id="lock-vault-form" onsubmit="loginWithVaultOnly(event, 'lock-vault-input')" class="space-y-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kasa Adı *</label>
                         <div class="relative">
-                            <i class="fa-solid fa-key text-slate-400 absolute left-3.5 top-3.5 text-sm"></i>
+                            <i class="fa-solid fa-key text-slate-400 text-xs absolute left-3.5 top-3.5"></i>
                             <input type="text" id="lock-vault-input" required placeholder="Kasa adınızı girin..."
-                                   class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+                                   class="w-full pl-9 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
                         </div>
                     </div>
                     <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-unlock-keyhole"></i>
+                        <i class="fa-solid fa-lock-open"></i>
                         <span>Kasayı Aç ve Verileri Getir</span>
                     </button>
                 </form>
 
-                <!-- Sekme 2: Yeni Kullanıcı / Farklı Sunucu Kaydı -->
-                <form id="lock-new-form" onsubmit="registerNewUserFromLock(event)" class="space-y-3.5 hidden">
+                <!-- Yeni Kullanıcı / Farklı Sunucu Kaydı -->
+                <form id="lock-new-form" onsubmit="registerNewCloudUser(event, 'lock-new-db-url', 'lock-new-api-key', 'lock-new-vault-name')" class="space-y-3.5 hidden">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Firebase Database URL *</label>
                         <input type="url" id="lock-new-db-url" required placeholder="https://proje-default-rtdb.firebaseio.com"
-                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Web API Key *</label>
-                        <input type="text" id="lock-new-api-key" required placeholder="AIzaSy..."
-                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Web API Key</label>
+                        <input type="text" id="lock-new-api-key" placeholder="Opsiyonel"
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Yeni Kasa Adı *</label>
-                        <input type="text" id="lock-new-vault-name" required placeholder="Yeni kasa adı belirleyin..."
-                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white">
+                        <input type="text" id="lock-new-vault-name" required placeholder="Kasa adı belirleyin..."
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                        <span>Kaydet ve Bağlan</span>
-                    </button>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold shadow-md transition">Kaydet ve Bağlan</button>
                 </form>
             </div>
         </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ANA DASHBOARD İÇERİĞİ (BULUT AKTİFKEN GÖRÜNÜR) -->
+    <!-- ANA PANEL (BULUT AKTİF OLUNCA GÖRÜNÜR) -->
     <!-- ===================================================================== -->
-    <main id="app-dashboard-main" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 pb-24">
+    <main id="app-dashboard" class="hidden flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 pb-24 sm:pb-10">
 
-        <!-- Özet Gösterge Paneli -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Özet Kartları -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Toplam Kalan Borç</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Toplam Kalan Borç</p>
                         <h2 id="stat-remaining-debt" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1.5">₺0,00</h2>
                     </div>
-                    <div class="p-3 bg-rose-50 text-rose-600 rounded-xl">
-                        <i class="fa-solid fa-scale-unbalanced-flip text-lg"></i>
-                    </div>
+                    <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl"><i class="fa-solid fa-scale-unbalanced-flip text-lg"></i></div>
                 </div>
-                <p id="stat-remaining-principal" class="text-xs text-slate-500 mt-3"></p>
+                <p id="stat-remaining-principal" class="text-xs text-slate-500 mt-2.5"></p>
             </div>
 
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bu Ay Ödenecek Tutar</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Bu Ay Ödenecek Tutar</p>
                         <h2 id="stat-monthly-burden" class="text-2xl sm:text-3xl font-extrabold text-navy-900 mt-1.5">₺0,00</h2>
                     </div>
-                    <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
-                        <i class="fa-solid fa-calendar-check text-lg"></i>
-                    </div>
+                    <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl"><i class="fa-solid fa-calendar-check text-lg"></i></div>
                 </div>
-                <p id="stat-monthly-detail" class="text-xs text-slate-500 mt-3"></p>
+                <p id="stat-monthly-detail" class="text-xs text-slate-500 mt-2.5"></p>
             </div>
 
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kredi Kartı Toplam Borcu</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Kredi Kartı Toplam Borcu</p>
                         <h2 id="stat-cc-debt" class="text-2xl sm:text-3xl font-extrabold text-purple-600 mt-1.5">₺0,00</h2>
                     </div>
-                    <div class="p-3 bg-purple-50 text-purple-600 rounded-xl">
-                        <i class="fa-solid fa-credit-card text-lg"></i>
-                    </div>
+                    <div class="p-2.5 bg-purple-50 text-purple-600 rounded-xl"><i class="fa-solid fa-credit-card text-lg"></i></div>
                 </div>
-                <p id="stat-cc-limit-info" class="text-xs text-slate-500 mt-3"></p>
+                <p id="stat-cc-limit-info" class="text-xs text-slate-500 mt-2.5"></p>
             </div>
 
             <div class="bg-navy-900 text-white rounded-2xl p-5 shadow-md">
                 <div class="flex justify-between items-start">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kredi İlerleme / KMH</p>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kredi İlerleme / KMH</p>
                         <div class="flex items-baseline gap-2 mt-1.5">
                             <h2 id="stat-progress-percent" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">%0</h2>
-                            <span id="stat-kmh-mini" class="text-xs text-sky-300 bg-navy-800 px-2 py-0.5 rounded-full">KMH: ₺0</span>
+                            <span id="stat-kmh-mini" class="text-[11px] text-sky-300 bg-navy-800 px-2 py-0.5 rounded-full">KMH: ₺0</span>
                         </div>
                     </div>
-                    <div class="p-3 bg-emerald-500/20 text-emerald-400 rounded-xl">
-                        <i class="fa-solid fa-chart-pie text-lg"></i>
-                    </div>
+                    <div class="p-2.5 bg-emerald-500/20 text-emerald-400 rounded-xl"><i class="fa-solid fa-chart-pie text-lg"></i></div>
                 </div>
-                <div class="w-full bg-navy-800 rounded-full h-2.5 mt-4 overflow-hidden">
-                    <div id="stat-progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                <div class="w-full bg-navy-800 rounded-full h-2 mt-3.5 overflow-hidden">
+                    <div id="stat-progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
                 </div>
             </div>
         </section>
 
-        <!-- Yaklaşan & Geciken Ödemeler Şeridi -->
-        <section id="upcoming-payments-section" class="hidden bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+        <!-- Yaklaşan ve Geciken Ödemeler Şeridi -->
+        <section id="upcoming-payments-section" class="hidden bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm space-y-2.5">
             <div class="flex items-center justify-between">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-navy-900 flex items-center gap-2">
+                <h3 class="text-xs sm:text-sm font-bold text-navy-900 flex items-center gap-2">
                     <i class="fa-solid fa-bell text-amber-500"></i>
                     <span>Yaklaşan & Geciken Ödemeler</span>
                 </h3>
-                <span class="text-[11px] text-slate-400">Tıklayınca ilgili banka açılır</span>
+                <span id="upcoming-count-badge" class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">0</span>
             </div>
-            <div id="upcoming-payments-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+            <div id="upcoming-payments-list" class="flex flex-wrap gap-2"></div>
         </section>
 
-        <!-- Bankalar Listesi & Sağda Grafik / Takvim -->
+        <!-- Bankalar + Grafik & Takvim -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base sm:text-lg font-bold text-navy-900 flex items-center gap-2">
                             <i class="fa-solid fa-building-columns text-emerald-600"></i>
-                            Bankalarım
+                            <span>Bankalarım</span>
                             <span id="banks-total-count" class="text-xs bg-slate-200 text-navy-900 px-2 py-0.5 rounded-full font-bold">0</span>
                         </h2>
                         <p class="text-xs text-slate-500">Detaylar için bankaya tıklayın (yalnızca kayıtlı bölümler gösterilir)</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <select id="filter-status" onchange="renderApp()" class="bg-white border border-slate-300 text-slate-700 text-xs rounded-xl px-2.5 py-1.5">
+                        <select id="filter-status" onchange="renderApp()" class="bg-white border border-slate-300 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <option value="all">Krediler: Tümü</option>
                             <option value="active">Devam Edenler</option>
                             <option value="completed">Tamamlananlar</option>
                         </select>
-                        <button onclick="toggleExpandAllBanks()" id="btn-expand-all-banks" class="text-xs font-semibold px-3 py-1.5 rounded-xl border bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition">
+                        <button onclick="toggleExpandAllBanks()" id="btn-expand-all-banks" class="text-xs font-semibold px-3 py-1.5 rounded-xl border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
                             <i class="fa-solid fa-angles-down mr-1"></i> Tümünü Aç
                         </button>
                     </div>
@@ -235,44 +219,34 @@
                 <div id="banks-accordion-container" class="space-y-3"></div>
             </div>
 
-            <div class="space-y-6">
+            <div class="space-y-5">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
                     <h3 class="text-base font-bold text-navy-900 mb-1 flex items-center gap-2">
-                        <i class="fa-solid fa-chart-donut text-emerald-600"></i>
-                        Bankalara Göre Kalan Borç
+                        <i class="fa-solid fa-chart-donut text-emerald-600"></i> Bankalara Göre Kalan Borç
                     </h3>
-                    <div class="relative h-56 w-full flex items-center justify-center mt-3">
+                    <p class="text-xs text-slate-500 mb-4">Kredi, kart ve KMH toplam dağılımı</p>
+                    <div class="relative h-56 w-full flex items-center justify-center">
                         <canvas id="bankChart"></canvas>
-                        <div id="no-chart-data" class="hidden text-center text-slate-400 text-sm">Gösterilecek aktif borç verisi yok</div>
+                        <div id="no-chart-data" class="hidden text-center text-slate-400 text-sm">Gösterilecek aktif borç yok</div>
                     </div>
                 </div>
 
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-                    <h3 class="text-base font-bold text-navy-900 mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-calendar-days text-emerald-600"></i>
-                        6 Aylık Ödeme Takvimi
-                    </h3>
-                    <div id="cashflow-projection" class="space-y-2.5"></div>
-                </div>
-
-                <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-2xl p-5 shadow-sm">
-                    <h4 class="font-semibold text-sm flex items-center gap-2 text-emerald-400 mb-2">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                        Bulut & Oturum Bilgisi
-                    </h4>
-                    <p class="text-xs text-slate-300 leading-relaxed mb-3">
-                        Güvenlik için <strong>5 dakika</strong> boyunca işlem yapılmazsa bulut bağlantısı otomatik kilitlenir.
-                    </p>
-                    <div class="text-xs text-slate-400 border-t border-slate-700/80 pt-3 flex items-center justify-between">
-                        <span id="cloud-footer-status">Bulut Aktif</span>
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days text-emerald-600"></i> 6 Aylık Ödeme Takvimi
+                        </h3>
+                        <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Projeksiyon</span>
                     </div>
+                    <p class="text-xs text-slate-500 mb-4">Vade bitişlerine göre aylık ödeme yükü</p>
+                    <div id="cashflow-projection" class="space-y-2.5"></div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Mobil Sabit Hızlı Harcama / Fiş Butonu (FAB) -->
-    <button id="fab-expense-btn" onclick="openExpenseEntryModal()" class="hidden fixed bottom-5 right-5 z-30 bg-amber-600 hover:bg-amber-500 text-white px-4 py-3 rounded-full shadow-xl flex items-center gap-2 text-xs font-bold transition active:scale-95">
+    <!-- Mobilde Sabit Hızlı Harcama / Fiş Butonu (FAB) -->
+    <button id="mobile-fab-expense" onclick="openExpenseEntryModal()" class="hidden fixed bottom-5 right-5 z-30 bg-amber-600 hover:bg-amber-500 text-white px-4 py-3 rounded-full shadow-xl font-bold text-xs flex items-center gap-2 transition active:scale-95">
         <i class="fa-solid fa-camera text-sm"></i>
         <span>Fiş / Harcama</span>
     </button>
@@ -290,7 +264,9 @@
         <option value="Enpara.com"><option value="TEB"><option value="ING"><option value="Kuveyt Türk">
     </datalist>
 
+    <!-- ===================================================================== -->
     <!-- MODAL: YENİ BANKA EKLE -->
+    <!-- ===================================================================== -->
     <div id="new-bank-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
@@ -298,22 +274,22 @@
                     <i class="fa-solid fa-building-columns text-emerald-400"></i>
                     <span>Yeni Banka Ekle</span>
                 </h3>
-                <button onclick="closeNewBankModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <button onclick="closeNewBankModal()" class="text-slate-400 hover:text-white p-1 rounded-lg"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <form onsubmit="saveNewBank(event)" class="p-6 space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Banka Adı *</label>
                     <input type="text" id="new-bank-name-input" list="bank-suggestions" required placeholder="Örn: Ziraat Bankası, Garanti BBVA..."
-                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                           class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ekledikten Sonra Ne Yapılsın?</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hemen ardından ne eklemek istersiniz?</label>
                     <select id="new-bank-initial-action" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                        <option value="LIST_ONLY">Sadece Bankayı Listeye Ekle</option>
-                        <option value="CARD_NEW">Hemen Kredi Kartı Ekle</option>
-                        <option value="KMH_NEW">Hemen Ek Hesap (KMH) Ekle</option>
-                        <option value="IBAN_NEW">Hemen IBAN / Hesap Ekle</option>
-                        <option value="LOAN_NEW">Hemen Kredi Ekle</option>
+                        <option value="LIST_ONLY">Sadece bankayı listeye ekle</option>
+                        <option value="CARD_NEW">Kredi Kartı ekle</option>
+                        <option value="KMH_NEW">Ek Hesap (KMH) ekle</option>
+                        <option value="IBAN_NEW">Hesap / IBAN ekle</option>
+                        <option value="LOAN_NEW">Taksitli Kredi ekle</option>
                     </select>
                 </div>
                 <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -324,17 +300,82 @@
         </div>
     </div>
 
-    <!-- MODAL: HIZLI HARCAMA & FİŞ TARAMA -->
-    <div id="expense-entry-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden my-auto">
+    <!-- ===================================================================== -->
+    <!-- MODAL: BULUT BAĞLANTI YÖNETİMİ -->
+    <!-- ===================================================================== -->
+    <div id="cloud-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
                 <h3 class="text-base font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-receipt text-amber-400"></i>
-                    <span>Harcama Ekle & Fiş Tara</span>
+                    <i class="fa-solid fa-cloud text-amber-400"></i>
+                    <span id="cloud-modal-title">Bulut Bağlantısı</span>
                 </h3>
-                <button onclick="closeExpenseEntryModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <button onclick="closeCloudModal()" class="text-slate-400 hover:text-white p-1 rounded-lg"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <form id="expense-entry-form" onsubmit="saveUnifiedExpense(event)" class="p-6 space-y-4">
+
+            <div id="cloud-view-login" class="p-6 space-y-4 hidden">
+                <form onsubmit="loginWithVaultOnly(event, 'cloud-login-vault-input')" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kasa Adı *</label>
+                        <input type="text" id="cloud-login-vault-input" required placeholder="Kasa adınızı girin..."
+                               class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Bağlan</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="cloud-view-connected" class="p-6 space-y-4 hidden">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-cloud-check"></i></div>
+                    <div>
+                        <p class="text-xs font-bold text-emerald-950">Bulut Senkronizasyonu Aktif</p>
+                        <p class="text-xs text-emerald-800 mt-0.5">Kasa: <strong id="connected-vault-badge" class="font-mono"></strong> • 5 dk otomatik kilit</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openCloudUpdateView()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold flex items-center justify-between">
+                    <span><i class="fa-solid fa-key text-amber-600 mr-2"></i>Bağlantı Bilgilerini Güncelle</span>
+                    <i class="fa-solid fa-chevron-right text-slate-400"></i>
+                </button>
+                <button type="button" onclick="disconnectCloud(false)" class="w-full py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-between">
+                    <span><i class="fa-solid fa-power-off mr-2"></i>Bağlantıyı Kes (Verileri Gizle)</span>
+                    <i class="fa-solid fa-lock text-rose-400"></i>
+                </button>
+            </div>
+
+            <form id="cloud-view-update" onsubmit="saveUpdatedCloudCredentials(event)" class="p-6 space-y-3.5 hidden">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Firebase Database URL *</label>
+                    <input type="url" id="cloud-upd-db-url" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Web API Key</label>
+                    <input type="text" id="cloud-upd-api-key" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kasa Adı *</label>
+                    <input type="text" id="cloud-upd-vault-name" required class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
+                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white">Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: HARCAMA & FİŞ TARAMA (OCR) -->
+    <!-- ===================================================================== -->
+    <div id="expense-entry-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-receipt text-amber-400"></i><span>Harcama Ekle & Fiş Tara</span></h3>
+                <button onclick="closeExpenseEntryModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="expense-entry-form" onsubmit="saveUnifiedExpense(event)" class="p-5 space-y-4">
                 <div class="bg-amber-50/70 border border-dashed border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h4 class="text-xs font-bold text-amber-950">Fiş Tara (Kamera veya Galeri)</h4>
@@ -345,14 +386,13 @@
                         <input type="file" id="receipt-ocr-input" accept="image/*" capture="environment" class="hidden" onchange="handleReceiptOcr(event)">
                     </label>
                 </div>
-                <div id="receipt-ocr-status" class="hidden text-xs font-medium text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></div>
-
+                <div id="receipt-ocr-status" class="hidden text-xs bg-slate-50 border border-slate-200 rounded-xl p-2.5"></div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1.5">Ödeme Kaynağı *</label>
                     <div class="grid grid-cols-3 gap-2 text-xs font-semibold">
-                        <button type="button" id="exp-src-card" onclick="setExpenseSourceType('card')" class="py-2.5 rounded-xl border bg-purple-600 text-white border-purple-600">Kredi Kartı</button>
-                        <button type="button" id="exp-src-kmh" onclick="setExpenseSourceType('kmh')" class="py-2.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200">KMH</button>
-                        <button type="button" id="exp-src-account" onclick="setExpenseSourceType('account')" class="py-2.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200">Hesap</button>
+                        <button type="button" id="exp-src-card" onclick="setExpenseSourceType('card')" class="py-2.5 rounded-xl border bg-purple-600 text-white border-purple-600 shadow-sm transition">Kredi Kartı</button>
+                        <button type="button" id="exp-src-kmh" onclick="setExpenseSourceType('kmh')" class="py-2.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 transition">KMH</button>
+                        <button type="button" id="exp-src-account" onclick="setExpenseSourceType('account')" class="py-2.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 transition">Hesap</button>
                     </div>
                     <input type="hidden" id="exp-source-type" value="card">
                 </div>
@@ -362,280 +402,130 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tutar (₺) *</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tutar (₺) *</label>
                         <input type="number" id="exp-amount" step="0.01" min="0.01" required placeholder="0,00" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-extrabold">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Tarih *</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tarih *</label>
                         <input type="date" id="exp-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Açıklama / Mağaza *</label>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Açıklama / Mağaza *</label>
                     <input type="text" id="exp-desc" required placeholder="Örn: Market, Akaryakıt..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
                 </div>
                 <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
                     <button type="button" onclick="closeExpenseEntryModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow-md">Harcamayı Kaydet</button>
+                    <button type="submit" class="px-6 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow-md">Harcamayı Kaydet</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: BULUT BAĞLANTI YÖNETİMİ (AKTİFKEN KULLANILIR) -->
-    <div id="cloud-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+    <!-- ===================================================================== -->
+    <!-- KREDİ, KART, KMH, IBAN VE SİLME MODALLARI -->
+    <!-- ===================================================================== -->
+    <div id="form-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
-                <h3 id="cloud-modal-title" class="text-base font-bold flex items-center gap-2">
-                    <i class="fa-solid fa-cloud text-amber-400"></i>
-                    <span>Bulut Bağlantı Yönetimi</span>
-                </h3>
-                <button onclick="closeCloudModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 id="modal-title" class="text-base font-bold">Yeni Kredi Ekle</h3>
+                <button onclick="closeModal('form-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-
-            <div id="cloud-view-connected" class="p-6 space-y-4">
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">
-                        <i class="fa-solid fa-cloud-check"></i>
-                    </div>
-                    <div>
-                        <p class="text-xs font-bold text-emerald-950">Bulut Senkronizasyonu Aktif</p>
-                        <p class="text-xs text-emerald-800 mt-0.5">Bağlı Kasa: <strong id="connected-vault-badge" class="font-mono"></strong></p>
-                    </div>
-                </div>
-                <button type="button" onclick="openCloudUpdateCredentialsView()" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs sm:text-sm font-semibold flex items-center justify-between">
-                    <span><i class="fa-solid fa-key text-amber-600 mr-2"></i>Bağlantı Bilgilerini Güncelle</span>
-                    <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
-                </button>
-                <button type="button" onclick="disconnectCloud()" class="w-full py-3 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-semibold flex items-center justify-between">
-                    <span><i class="fa-solid fa-power-off mr-2"></i>Bağlantıyı Kes (Verileri Sıfırla)</span>
-                    <i class="fa-solid fa-lock text-rose-400 text-xs"></i>
-                </button>
-            </div>
-
-            <form id="cloud-view-update" onsubmit="saveUpdatedCloudCredentials(event)" class="p-6 space-y-4 hidden">
-                <button type="button" onclick="openCloudModal()" class="text-xs font-semibold text-slate-500 hover:text-navy-900 flex items-center gap-1">
-                    <i class="fa-solid fa-arrow-left"></i> Geri Dön
-                </button>
-                <div>
-                    <div class="flex justify-between mb-1">
-                        <label class="text-xs font-semibold text-slate-700">Firebase Database URL *</label>
-                        <button type="button" onclick="copyCloudField('cloud-upd-db-url', 'Database URL')" class="text-[11px] font-semibold text-indigo-600 hover:underline">Kopyala</button>
-                    </div>
-                    <input type="url" id="cloud-upd-db-url" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
-                </div>
-                <div>
-                    <div class="flex justify-between mb-1">
-                        <label class="text-xs font-semibold text-slate-700">Web API Key *</label>
-                        <button type="button" onclick="copyCloudField('cloud-upd-api-key', 'Web API Key')" class="text-[11px] font-semibold text-indigo-600 hover:underline">Kopyala</button>
-                    </div>
-                    <input type="text" id="cloud-upd-api-key" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
-                </div>
-                <div>
-                    <div class="flex justify-between mb-1">
-                        <label class="text-xs font-semibold text-slate-700">Kasa Adı *</label>
-                        <button type="button" onclick="copyCloudField('cloud-upd-vault-name', 'Kasa Adı')" class="text-[11px] font-semibold text-indigo-600 hover:underline">Kopyala</button>
-                    </div>
-                    <input type="text" id="cloud-upd-vault-name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono">
-                </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Kaydet</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL: KREDİ EKLEME / DÜZENLEME -->
-    <div id="form-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden my-auto">
-            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
-                <h3 id="modal-title" class="text-base font-bold">Kredi Ekle / Düzenle</h3>
-                <button onclick="closeFormModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <form id="loan-form" onsubmit="saveLoan(event)" class="p-6 space-y-4">
+            <form id="loan-form" onsubmit="saveLoan(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="loan-id">
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Banka Adı *</label>
-                        <input type="text" id="bank-name" list="bank-suggestions" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kredi Türü *</label>
-                        <select id="loan-type" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                            <option value="İhtiyaç Kredisi">İhtiyaç Kredisi</option>
-                            <option value="Konut Kredisi">Konut Kredisi</option>
-                            <option value="Taşıt Kredisi">Taşıt Kredisi</option>
-                            <option value="Ticari Kredi">Ticari Kredi</option>
-                        </select>
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Banka *</label><input type="text" id="bank-name" list="bank-suggestions" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Tür *</label><select id="loan-type" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"><option>İhtiyaç Kredisi</option><option>Konut Kredisi</option><option>Taşıt Kredisi</option><option>Ticari Kredi</option></select></div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Ana Para (₺) *</label>
-                        <input type="number" id="principal" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Faiz (%) *</label>
-                        <input type="number" id="interest-rate" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Aylık Taksit (₺) *</label>
-                        <input type="number" id="monthly-installment" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Anapara (₺)</label><input type="number" id="principal" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Faiz (%)</label><input type="number" id="interest-rate" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">İlk Taksit</label><input type="date" id="start-date" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-xs"></div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">İlk Taksit *</label>
-                        <input type="date" id="start-date" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Toplam Vade *</label>
-                        <input type="number" id="total-installments" min="1" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Ödenen Taksit</label>
-                        <input type="number" id="paid-installments" min="0" value="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Toplam Vade</label><input type="number" id="total-installments" min="1" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Ödenen</label><input type="number" id="paid-installments" min="0" value="0" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Aylık Taksit (₺)</label><input type="number" id="monthly-installment" step="0.01" required class="w-full px-3 py-2 bg-emerald-50 border border-emerald-300 rounded-xl text-sm font-bold"></div>
                 </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="closeFormModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Kaydet</button>
-                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="closeModal('form-modal')" class="px-4 py-2 text-xs font-semibold text-slate-600">İptal</button><button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white">Kaydet</button></div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: KREDİ KARTI EKLEME / DÜZENLEME -->
-    <div id="cc-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden my-auto">
+    <div id="cc-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
-                <h3 id="cc-modal-title" class="text-base font-bold">Kredi Kartı Ekle / Düzenle</h3>
-                <button onclick="closeCardModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 id="cc-modal-title" class="text-base font-bold">Kredi Kartı</h3>
+                <button onclick="closeModal('cc-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <form id="cc-form" onsubmit="saveCard(event)" class="p-6 space-y-4">
+            <form id="cc-form" onsubmit="saveCard(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="cc-id">
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Banka Adı *</label>
-                        <input type="text" id="cc-bank-name" list="bank-suggestions" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kart Adı *</label>
-                        <input type="text" id="cc-card-name" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Banka *</label><input type="text" id="cc-bank-name" list="bank-suggestions" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Kart Adı *</label><input type="text" id="cc-card-name" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Limit (₺) *</label>
-                        <input type="number" id="cc-limit" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tek Çekim Borç (₺)</label>
-                        <input type="number" id="cc-single-debt" step="0.01" value="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Kart Limiti (₺) *</label><input type="number" id="cc-limit" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Tek Çekim Borç (₺)</label><input type="number" id="cc-single-debt" step="0.01" value="0" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kesim Günü</label>
-                        <input type="number" id="cc-cutoff-day" min="1" max="31" value="29" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Son Ödeme</label>
-                        <input type="number" id="cc-due-day" min="1" max="31" value="9" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-amber-800 mb-1">Özel Asgari (₺)</label>
-                        <input type="number" id="cc-custom-min" step="0.01" placeholder="Otomatik" class="w-full px-3 py-2 bg-amber-50/70 border border-amber-300 rounded-xl text-sm">
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Kesim Günü</label><input type="number" id="cc-cutoff-day" min="1" max="31" value="29" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Son Ödeme</label><input type="number" id="cc-due-day" min="1" max="31" value="9" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Özel Asgari (₺)</label><input type="number" id="cc-custom-min" step="0.01" placeholder="Otomatik" class="w-full px-3 py-2 bg-amber-50 border border-amber-300 rounded-xl text-sm"></div>
                 </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="closeCardModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-500 text-white">Kaydet</button>
-                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="closeModal('cc-modal')" class="px-4 py-2 text-xs font-semibold text-slate-600">İptal</button><button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white">Kaydet</button></div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: KMH EKLEME / DÜZENLEME -->
     <div id="kmh-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
-                <h3 id="kmh-modal-title" class="text-base font-bold">Ek Hesap (KMH)</h3>
-                <button onclick="closeKmhModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 class="text-base font-bold">Ek Hesap (KMH)</h3>
+                <button onclick="closeModal('kmh-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <form id="kmh-form" onsubmit="saveKmh(event)" class="p-6 space-y-4">
+            <form id="kmh-form" onsubmit="saveKmh(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="kmh-id">
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Banka Adı *</label>
-                        <input type="text" id="kmh-bank-name" list="bank-suggestions" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hesap Adı</label>
-                        <input type="text" id="kmh-label" placeholder="Maaş Ek Hesap" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Banka *</label><input type="text" id="kmh-bank-name" list="bank-suggestions" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Etiket</label><input type="text" id="kmh-label" placeholder="Maaş Ek Hesap" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Limit (₺) *</label>
-                        <input type="number" id="kmh-limit" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Borç (₺) *</label>
-                        <input type="number" id="kmh-used" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Faiz (%)</label>
-                        <input type="number" id="kmh-rate" step="0.01" value="4.25" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Limit (₺) *</label><input type="number" id="kmh-limit" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Kullanılan (₺) *</label><input type="number" id="kmh-used" step="0.01" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Aylık Faiz (%)</label><input type="number" id="kmh-rate" step="0.01" value="4.25" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
                 </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="closeKmhModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white">Kaydet</button>
-                </div>
+                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="closeModal('kmh-modal')" class="px-4 py-2 text-xs font-semibold text-slate-600">İptal</button><button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-sky-600 text-white">Kaydet</button></div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: IBAN EKLEME / DÜZENLEME -->
     <div id="bank-acc-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
             <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
-                <h3 id="bank-acc-modal-title" class="text-base font-bold">Banka Hesabı & IBAN</h3>
-                <button onclick="closeBankAccountModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+                <h3 class="text-base font-bold">Hesap & IBAN</h3>
+                <button onclick="closeModal('bank-acc-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <form id="bank-acc-form" onsubmit="saveBankAccount(event)" class="p-6 space-y-4">
+            <form id="bank-acc-form" onsubmit="saveBankAccount(event)" class="p-5 space-y-3.5">
                 <input type="hidden" id="bank-acc-id">
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Banka Adı *</label>
-                        <input type="text" id="bank-acc-bank" list="bank-suggestions" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Hesap Adı *</label>
-                        <input type="text" id="bank-acc-title" required placeholder="Vadesiz TL" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm">
-                    </div>
+                    <div><label class="block text-xs font-semibold mb-1">Banka *</label><input type="text" id="bank-acc-bank" list="bank-suggestions" required class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                    <div><label class="block text-xs font-semibold mb-1">Hesap Adı *</label><input type="text" id="bank-acc-title" required placeholder="Vadesiz TL" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">IBAN *</label>
-                    <input type="text" id="bank-acc-iban" required oninput="formatIbanInput(this)" placeholder="TR00 0000 0000 0000 0000 0000 00" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono uppercase">
-                </div>
-                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                    <button type="button" onclick="closeBankAccountModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">İptal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Kaydet</button>
-                </div>
+                <div><label class="block text-xs font-semibold mb-1">IBAN *</label><input type="text" id="bank-acc-iban" required oninput="formatIbanInput(this)" placeholder="TR00 0000..." class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm font-mono uppercase"></div>
+                <div><label class="block text-xs font-semibold mb-1">Hesap Sahibi</label><input type="text" id="bank-acc-holder" class="w-full px-3 py-2 bg-slate-50 border rounded-xl text-sm"></div>
+                <div class="flex justify-end gap-2 pt-2 border-t"><button type="button" onclick="closeModal('bank-acc-modal')" class="px-4 py-2 text-xs font-semibold text-slate-600">İptal</button><button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white">Kaydet</button></div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL: SİLME ONAY -->
     <div id="delete-modal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl"><i class="fa-solid fa-trash-can"></i></div>
             <h4 class="text-base font-bold text-navy-900">Kaydı Silmek İstiyor Musunuz?</h4>
             <div class="flex gap-2">
-                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200">Vazgeç</button>
-                <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Evet, Sil</button>
+                <button onclick="closeModal('delete-modal')" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700">Vazgeç</button>
+                <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-rose-600 text-white">Evet, Sil</button>
             </div>
         </div>
     </div>
@@ -649,501 +539,663 @@
         const CLOUD_CONFIG_KEY = 'kreditrack_firebase_cfg_v1';
         const CLOUD_SAVED_PROFILE_KEY = 'kreditrack_firebase_profile_v1';
         const CLOUD_ENABLED_KEY = 'kreditrack_cloud_enabled_v1';
-        const CLOUD_LAST_ACTIVE_KEY = 'kreditrack_last_active_v1';
-        const AUTO_LOCK_MS = 5 * 60 * 1000; // 5 dakika
+        const CLOUD_LAST_ACTIVE_KEY = 'kreditrack_cloud_last_active_v1';
+        const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
 
         const DEFAULT_CLOUD_CONFIG = {
             dbUrl: 'https://banka-kredi-takip-default-rtdb.europe-west1.firebasedatabase.app',
-            apiKey: 'AIzaSyDPdwKLq9xWlWNWaWIjUsYwFqipR0eERdU',
-            vaultName: ''
+            apiKey: ''
         };
 
         let loans = [], kmhAccounts = [], creditCards = [], bankAccounts = [], customBanks = [];
-        let cloudConfig = null, bankChartInstance = null, expandedBanks = new Set();
+        let cloudConfig = null, bankChartInstance = null, sessionTimer = null;
+        let expandedBanks = new Set();
 
         const formatCurrency = (n) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(n || 0);
         const toISODateString = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         const parseISODate = (s) => { if (!s) return new Date(); const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
-        const escapeHTML = (s) => (s || '').toString().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        const addMonthsWithAnchorDay = (startStr, off) => {
+            const base = parseISODate(startStr), temp = new Date(base.getFullYear(), base.getMonth() + off, 1);
+            temp.setDate(Math.min(base.getDate(), new Date(temp.getFullYear(), temp.getMonth() + 1, 0).getDate()));
+            return temp;
+        };
+        const escapeHTML = (s) => (!s ? '' : String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'));
+        const closeModal = (id) => document.getElementById(id).classList.add('hidden');
 
-        function addMonthsWithAnchorDay(startDateStr, offset) {
-            const b = parseISODate(startDateStr);
-            const t = new Date(b.getFullYear(), b.getMonth() + offset, 1);
-            t.setDate(Math.min(b.getDate(), new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
-            return t;
-        }
-
-        function touchCloudActivity() {
-            if (cloudConfig) localStorage.setItem(CLOUD_LAST_ACTIVE_KEY, String(Date.now()));
-        }
-
-        function checkAutoLock() {
+        function touchCloudSession() {
             if (!cloudConfig) return;
-            const last = Number(localStorage.getItem(CLOUD_LAST_ACTIVE_KEY) || 0);
-            if (last > 0 && Date.now() - last > AUTO_LOCK_MS) {
-                disconnectCloud();
-                showToast('5 dakika işlem yapılmadığı için oturum kilitlendi.', 'info');
-            }
+            localStorage.setItem(CLOUD_LAST_ACTIVE_KEY, String(Date.now()));
+            clearTimeout(sessionTimer);
+            sessionTimer = setTimeout(() => {
+                if (cloudConfig) disconnectCloud(true);
+            }, SESSION_TIMEOUT_MS);
         }
 
-        ['click', 'keydown', 'scroll', 'touchstart'].forEach(ev => window.addEventListener(ev, touchCloudActivity, { passive: true }));
-        setInterval(checkAutoLock, 15000);
+        ['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => window.addEventListener(ev, () => { if (cloudConfig) touchCloudSession(); }, { passive: true }));
 
-        function wipeAllLocalData() {
+        function wipeLocal() {
             loans = []; kmhAccounts = []; creditCards = []; bankAccounts = []; customBanks = []; expandedBanks.clear();
             [STORAGE_KEY, KMH_STORAGE_KEY, CC_STORAGE_KEY, BANK_ACC_STORAGE_KEY, CUSTOM_BANKS_KEY].forEach(k => localStorage.removeItem(k));
         }
 
-        function getSavedBaseProfile() {
-            try { return JSON.parse(localStorage.getItem(CLOUD_SAVED_PROFILE_KEY) || 'null') || { ...DEFAULT_CLOUD_CONFIG }; }
-            catch (e) { return { ...DEFAULT_CLOUD_CONFIG }; }
-        }
-
-        function updateCloudUI() {
-            const isActive = Boolean(cloudConfig && cloudConfig.dbUrl && cloudConfig.vaultName);
-            document.getElementById('cloud-lock-screen').classList.toggle('hidden', isActive);
-            document.getElementById('app-dashboard-main').classList.toggle('hidden', !isActive);
-            document.getElementById('header-add-bank-btn').classList.toggle('hidden', !isActive);
-            document.getElementById('header-expense-btn').classList.toggle('hidden', !isActive);
-            document.getElementById('fab-expense-btn').classList.toggle('hidden', !isActive);
-
-            const dot = document.getElementById('cloud-dot');
-            const txt = document.getElementById('cloud-btn-text');
-            if (isActive) {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                txt.textContent = 'Bulut Aktif';
-                document.getElementById('cloud-footer-status').textContent = `Bulut Aktif (${cloudConfig.vaultName})`;
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
-                txt.textContent = 'Bulut Pasif';
-            }
-        }
-
-        function switchLockTab(tab) {
-            const vBtn = document.getElementById('lock-tab-vault');
-            const nBtn = document.getElementById('lock-tab-new');
-            const vForm = document.getElementById('lock-vault-form');
-            const nForm = document.getElementById('lock-new-form');
-            if (tab === 'vault') {
-                vBtn.className = 'py-2 rounded-lg bg-white text-navy-900 shadow-sm transition';
-                nBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-navy-900 transition';
-                vForm.classList.remove('hidden'); nForm.classList.add('hidden');
-            } else {
-                nBtn.className = 'py-2 rounded-lg bg-white text-navy-900 shadow-sm transition';
-                vBtn.className = 'py-2 rounded-lg text-slate-600 hover:text-navy-900 transition';
-                nForm.classList.remove('hidden'); vForm.classList.add('hidden');
-            }
-        }
-
-        async function activateCloudWithConfig(cfg) {
-            cloudConfig = cfg;
-            localStorage.setItem(CLOUD_ENABLED_KEY, 'true');
-            localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
-            localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify(cfg));
-            touchCloudActivity();
-            updateCloudUI();
-            const pulled = await pullFromCloud(false);
-            if (!pulled) renderApp();
-        }
-
-        async function loginWithVaultFromLock(e) {
-            e.preventDefault();
-            const vaultName = document.getElementById('lock-vault-input').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
-            if (!vaultName) return showToast('Geçerli bir kasa adı girin.', 'error');
-            const base = getSavedBaseProfile();
-            await activateCloudWithConfig({ dbUrl: base.dbUrl || DEFAULT_CLOUD_CONFIG.dbUrl, apiKey: base.apiKey || DEFAULT_CLOUD_CONFIG.apiKey, vaultName });
-        }
-
-        async function registerNewUserFromLock(e) {
-            e.preventDefault();
-            const dbUrl = document.getElementById('lock-new-db-url').value.trim().replace(/\/+$/, '');
-            const apiKey = document.getElementById('lock-new-api-key').value.trim();
-            const vaultName = document.getElementById('lock-new-vault-name').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
-            if (!dbUrl.startsWith('https://') || !vaultName) return showToast('URL ve kasa adını kontrol edin.', 'error');
-            await activateCloudWithConfig({ dbUrl, apiKey, vaultName });
-        }
-
-        function openCloudModal() {
-            if (!cloudConfig) return document.getElementById('lock-vault-input').focus();
-            document.getElementById('connected-vault-badge').textContent = cloudConfig.vaultName;
-            document.getElementById('cloud-view-connected').classList.remove('hidden');
-            document.getElementById('cloud-view-update').classList.add('hidden');
-            document.getElementById('cloud-modal').classList.remove('hidden');
-        }
-        function closeCloudModal() { document.getElementById('cloud-modal').classList.add('hidden'); }
-        function openCloudUpdateCredentialsView() {
-            document.getElementById('cloud-upd-db-url').value = cloudConfig.dbUrl || '';
-            document.getElementById('cloud-upd-api-key').value = cloudConfig.apiKey || '';
-            document.getElementById('cloud-upd-vault-name').value = cloudConfig.vaultName || '';
-            document.getElementById('cloud-view-connected').classList.add('hidden');
-            document.getElementById('cloud-view-update').classList.remove('hidden');
-        }
-        function copyCloudField(id, label) {
-            navigator.clipboard?.writeText(document.getElementById(id).value.trim()).then(() => showToast(`${label} kopyalandı.`, 'success'));
-        }
-        async function saveUpdatedCloudCredentials(e) {
-            e.preventDefault();
-            const dbUrl = document.getElementById('cloud-upd-db-url').value.trim().replace(/\/+$/, '');
-            const apiKey = document.getElementById('cloud-upd-api-key').value.trim();
-            const vaultName = document.getElementById('cloud-upd-vault-name').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
-            closeCloudModal();
-            await activateCloudWithConfig({ dbUrl, apiKey, vaultName });
-        }
-        function disconnectCloud() {
-            if (cloudConfig) localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify({ dbUrl: cloudConfig.dbUrl, apiKey: cloudConfig.apiKey }));
-            cloudConfig = null;
-            localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
-            localStorage.removeItem(CLOUD_CONFIG_KEY);
-            wipeAllLocalData();
-            closeCloudModal();
-            updateCloudUI();
-            showToast('Bağlantı kesildi, veriler gizlendi.', 'info');
-        }
-
-        async function pushToCloud() {
-            if (!cloudConfig?.dbUrl || !cloudConfig?.vaultName) return;
-            try {
-                await fetch(`${cloudConfig.dbUrl}/${cloudConfig.vaultName}.json`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ updatedAt: new Date().toISOString(), loans, kmhAccounts, creditCards, bankAccounts, customBanks })
-                });
-            } catch (e) {}
-        }
-
-        async function pullFromCloud(silent = false) {
-            if (!cloudConfig?.dbUrl || !cloudConfig?.vaultName) return false;
-            try {
-                const res = await fetch(`${cloudConfig.dbUrl}/${cloudConfig.vaultName}.json`);
-                if (!res.ok) return false;
-                const data = await res.json();
-                if (!data || typeof data !== 'object') return false;
-                loans = Array.isArray(data.loans) ? data.loans : [];
-                kmhAccounts = Array.isArray(data.kmhAccounts) ? data.kmhAccounts : [];
-                creditCards = Array.isArray(data.creditCards) ? data.creditCards : [];
-                bankAccounts = Array.isArray(data.bankAccounts) ? data.bankAccounts : [];
-                customBanks = Array.isArray(data.customBanks) ? data.customBanks : [];
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
-                localStorage.setItem(KMH_STORAGE_KEY, JSON.stringify(kmhAccounts));
-                localStorage.setItem(CC_STORAGE_KEY, JSON.stringify(creditCards));
-                localStorage.setItem(BANK_ACC_STORAGE_KEY, JSON.stringify(bankAccounts));
-                localStorage.setItem(CUSTOM_BANKS_KEY, JSON.stringify(customBanks));
-                renderApp();
-                if (!silent) showToast('Buluttaki verileriniz yüklendi.', 'success');
-                return true;
-            } catch (e) { return false; }
-        }
-
-        function saveAll() {
+        function saveAll(skipCloud = false) {
             if (!cloudConfig) return;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(loans));
             localStorage.setItem(KMH_STORAGE_KEY, JSON.stringify(kmhAccounts));
             localStorage.setItem(CC_STORAGE_KEY, JSON.stringify(creditCards));
             localStorage.setItem(BANK_ACC_STORAGE_KEY, JSON.stringify(bankAccounts));
             localStorage.setItem(CUSTOM_BANKS_KEY, JSON.stringify(customBanks));
-            pushToCloud();
+            if (!skipCloud) pushToCloud();
         }
 
-        function calculateCardSummary(c) {
-            const limit = Number(c.limit) || 0, single = Number(c.singleDebt) || 0;
-            let curInst = 0, remInst = 0;
-            (c.installments || []).forEach(i => {
-                const remM = Math.max(0, (i.totalMonths || 1) - (i.paidMonths || 0));
-                const mAmt = (i.totalAmount || 0) / (i.totalMonths || 1);
-                if (remM > 0) { curInst += mAmt; remInst += mAmt * remM; }
+        function loadLocal() {
+            try { loans = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { loans = []; }
+            try { kmhAccounts = JSON.parse(localStorage.getItem(KMH_STORAGE_KEY) || '[]'); } catch { kmhAccounts = []; }
+            try { creditCards = JSON.parse(localStorage.getItem(CC_STORAGE_KEY) || '[]'); } catch { creditCards = []; }
+            try { bankAccounts = JSON.parse(localStorage.getItem(BANK_ACC_STORAGE_KEY) || '[]'); } catch { bankAccounts = []; }
+            try { customBanks = JSON.parse(localStorage.getItem(CUSTOM_BANKS_KEY) || '[]'); } catch { customBanks = []; }
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const enabled = localStorage.getItem(CLOUD_ENABLED_KEY) === 'true';
+            const lastActive = parseInt(localStorage.getItem(CLOUD_LAST_ACTIVE_KEY) || '0', 10);
+            const rawCfg = localStorage.getItem(CLOUD_CONFIG_KEY);
+
+            if (enabled && rawCfg && (Date.now() - lastActive < SESSION_TIMEOUT_MS)) {
+                try {
+                    cloudConfig = JSON.parse(rawCfg);
+                    touchCloudSession();
+                    updateCloudUI();
+                    loadLocal();
+                    renderApp();
+                    await pullFromCloud(true);
+                    return;
+                } catch {}
+            }
+
+            cloudConfig = null;
+            localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
+            localStorage.removeItem(CLOUD_CONFIG_KEY);
+            wipeLocal();
+            updateCloudUI();
+            renderApp();
+        });
+
+        function updateCloudUI() {
+            const isOnline = Boolean(cloudConfig && cloudConfig.dbUrl);
+            document.getElementById('cloud-lock-screen').classList.toggle('hidden', isOnline);
+            document.getElementById('app-dashboard').classList.toggle('hidden', !isOnline);
+            document.getElementById('header-add-bank-btn').classList.toggle('hidden', !isOnline);
+            document.getElementById('header-add-bank-btn').classList.toggle('flex', isOnline);
+            document.getElementById('mobile-fab-expense').classList.toggle('hidden', !isOnline);
+
+            document.getElementById('cloud-btn-text').textContent = isOnline ? 'Bulut Aktif' : 'Bulut Pasif';
+            const dot = document.getElementById('cloud-dot');
+            dot.className = isOnline ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-slate-500';
+        }
+
+        function switchLockTab(tab) {
+            document.getElementById('lock-tab-vault').className = tab === 'vault' ? 'py-2 rounded-lg bg-white text-navy-900 shadow-sm transition' : 'py-2 rounded-lg text-slate-600 transition';
+            document.getElementById('lock-tab-new').className = tab === 'new' ? 'py-2 rounded-lg bg-white text-navy-900 shadow-sm transition' : 'py-2 rounded-lg text-slate-600 transition';
+            document.getElementById('lock-vault-form').classList.toggle('hidden', tab !== 'vault');
+            document.getElementById('lock-new-form').classList.toggle('hidden', tab !== 'new');
+        }
+
+        function openCloudModal() {
+            ['cloud-view-login', 'cloud-view-connected', 'cloud-view-update'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            if (cloudConfig) {
+                document.getElementById('connected-vault-badge').textContent = cloudConfig.vaultName;
+                document.getElementById('cloud-view-connected').classList.remove('hidden');
+            } else {
+                document.getElementById('cloud-view-login').classList.remove('hidden');
+            }
+            document.getElementById('cloud-modal').classList.remove('hidden');
+        }
+
+        function closeCloudModal() { closeModal('cloud-modal'); }
+
+        function openCloudUpdateView() {
+            if (!cloudConfig) return;
+            document.getElementById('cloud-view-connected').classList.add('hidden');
+            document.getElementById('cloud-view-update').classList.remove('hidden');
+            document.getElementById('cloud-upd-db-url').value = cloudConfig.dbUrl || '';
+            document.getElementById('cloud-upd-api-key').value = cloudConfig.apiKey || '';
+            document.getElementById('cloud-upd-vault-name').value = cloudConfig.vaultName || '';
+        }
+
+        async function activateCloudWithConfig(cfg) {
+            cloudConfig = cfg;
+            localStorage.setItem(CLOUD_ENABLED_KEY, 'true');
+            localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cfg));
+            localStorage.setItem(CLOUD_SAVED_PROFILE_KEY, JSON.stringify({ dbUrl: cfg.dbUrl, apiKey: cfg.apiKey || '' }));
+            touchCloudSession();
+            updateCloudUI();
+            closeCloudModal();
+            showToast(`${cfg.vaultName} kasasına bağlanılıyor...`, 'info');
+            await pullFromCloud(false);
+        }
+
+        async function loginWithVaultOnly(e, inputId) {
+            e.preventDefault();
+            const vaultName = document.getElementById(inputId).value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!vaultName) return;
+            let saved = DEFAULT_CLOUD_CONFIG;
+            try { saved = JSON.parse(localStorage.getItem(CLOUD_SAVED_PROFILE_KEY)) || DEFAULT_CLOUD_CONFIG; } catch {}
+            await activateCloudWithConfig({ dbUrl: saved.dbUrl || DEFAULT_CLOUD_CONFIG.dbUrl, apiKey: saved.apiKey || '', vaultName });
+        }
+
+        async function registerNewCloudUser(e, urlId, keyId, vaultId) {
+            e.preventDefault();
+            const dbUrl = document.getElementById(urlId).value.trim().replace(/\/+$/, '');
+            const apiKey = document.getElementById(keyId).value.trim();
+            const vaultName = document.getElementById(vaultId).value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!dbUrl.startsWith('https://') || !vaultName) { showToast('Geçerli URL ve kasa adı girin.', 'error'); return; }
+            await activateCloudWithConfig({ dbUrl, apiKey, vaultName });
+        }
+
+        async function saveUpdatedCloudCredentials(e) {
+            e.preventDefault();
+            const dbUrl = document.getElementById('cloud-upd-db-url').value.trim().replace(/\/+$/, '');
+            const apiKey = document.getElementById('cloud-upd-api-key').value.trim();
+            const vaultName = document.getElementById('cloud-upd-vault-name').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+            await activateCloudWithConfig({ dbUrl, apiKey, vaultName });
+        }
+
+        function disconnectCloud(isTimeout = false) {
+            clearTimeout(sessionTimer);
+            cloudConfig = null;
+            localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
+            localStorage.removeItem(CLOUD_CONFIG_KEY);
+            localStorage.removeItem(CLOUD_LAST_ACTIVE_KEY);
+            wipeLocal();
+            updateCloudUI();
+            closeCloudModal();
+            renderApp();
+            showToast(isTimeout ? '5 dakika işlem yapılmadığı için bulut bağlantısı kilitlendi.' : 'Bulut bağlantısı kesildi.', 'info');
+        }
+
+        async function pushToCloud() {
+            if (!cloudConfig || !cloudConfig.dbUrl) return;
+            try {
+                const endpoint = `${cloudConfig.dbUrl}/${cloudConfig.vaultName}.json`;
+                await fetch(endpoint, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ updatedAt: new Date().toISOString(), loans, kmhAccounts, creditCards, bankAccounts, customBanks })
+                });
+            } catch (err) { console.warn('Bulut yazma hatası:', err); }
+        }
+
+        async function pullFromCloud(silent = false) {
+            if (!cloudConfig || !cloudConfig.dbUrl) return false;
+            try {
+                const res = await fetch(`${cloudConfig.dbUrl}/${cloudConfig.vaultName}.json`);
+                if (!res.ok) { if (!silent) showToast(`Bulut erişim hatası (HTTP ${res.status})`, 'error'); return false; }
+                const data = await res.json();
+                if (!data || typeof data !== 'object') { if (!silent) showToast('Bu kasa adı için kayıtlı veri bulunamadı.', 'info'); renderApp(); return false; }
+                loans = Array.isArray(data.loans) ? data.loans : [];
+                kmhAccounts = Array.isArray(data.kmhAccounts) ? data.kmhAccounts : [];
+                creditCards = Array.isArray(data.creditCards) ? data.creditCards : [];
+                bankAccounts = Array.isArray(data.bankAccounts) ? data.bankAccounts : [];
+                customBanks = Array.isArray(data.customBanks) ? data.customBanks : [];
+                saveAll(true);
+                renderApp();
+                if (!silent) showToast('Buluttaki verileriniz yüklendi.', 'success');
+                return true;
+            } catch (err) { if (!silent) showToast('Bulut sunucusuna ulaşılamadı.', 'error'); return false; }
+        }
+
+        // HESAPLAMA & GÖRÜNÜM
+        function calculateCardSummary(card) {
+            const limit = Number(card.limit) || 0, singleDebt = Number(card.singleDebt) || 0;
+            let curInst = 0, remInstDebt = 0;
+            (card.installments || []).forEach(i => {
+                const m = Number(i.totalMonths) || 1, p = Math.min(m, Number(i.paidMonths) || 0), rem = Math.max(0, m - p);
+                const monthly = (Number(i.totalAmount) || 0) / m;
+                if (rem > 0) { curInst += monthly; remInstDebt += monthly * rem; }
             });
-            const totalDebt = single + remInst, statement = single + curInst;
-            const rate = limit > 50000 ? 0.40 : 0.20;
-            const isManual = c.customMinPayment !== null && c.customMinPayment !== undefined && c.customMinPayment !== '';
-            const minDue = isManual ? Number(c.customMinPayment) : Number((statement * rate).toFixed(2));
-            return { limit, single, curInst, totalDebt, statement, minDue, minRate: Math.round(rate * 100), isManual, avail: Math.max(0, limit - totalDebt) };
+            const totalDebt = singleDebt + remInstDebt, statement = singleDebt + curInst;
+            const autoRate = limit > 50000 ? 0.40 : 0.20;
+            const hasManual = card.customMinPayment !== null && card.customMinPayment !== undefined && card.customMinPayment !== '';
+            const minDue = hasManual ? Number(card.customMinPayment) : Number((statement * autoRate).toFixed(2));
+            return { limit, singleDebt, totalDebt, statement, minDue, autoRatePercent: Math.round(autoRate * 100), isManual: hasManual, available: Math.max(0, limit - totalDebt), curInst };
         }
 
-        function calcKmhInterest(used, rate) { return used > 0 && rate > 0 ? Number((used * (rate / 100) * 1.30).toFixed(2)) : 0; }
+        const kmhInterest = (used, rate) => used > 0 && rate > 0 ? Number((used * (rate / 100) * 1.30).toFixed(2)) : 0;
+
+        function getAllUniqueBanks() {
+            const map = new Map();
+            const ensure = (n) => {
+                const name = (n || '').trim(); if (!name) return null;
+                if (!map.has(name)) map.set(name, { name, loans: [], cards: [], kmhs: [], accs: [], totalDebt: 0, lRem: 0, cDebt: 0, kDebt: 0 });
+                return map.get(name);
+            };
+            loans.forEach(l => { const b = ensure(l.bankName); if (!b) return; b.loans.push(l); const r = Math.max(0, l.totalInstallments - l.paidInstallments) * l.monthlyInstallment; b.lRem += r; b.totalDebt += r; });
+            creditCards.forEach(c => { const b = ensure(c.bankName); if (!b) return; b.cards.push(c); const s = calculateCardSummary(c); b.cDebt += s.totalDebt; b.totalDebt += s.totalDebt; });
+            kmhAccounts.forEach(k => { const b = ensure(k.bankName); if (!b) return; b.kmhs.push(k); const u = Number(k.usedAmount) || 0; b.kDebt += u; b.totalDebt += u; });
+            bankAccounts.forEach(a => { const b = ensure(a.bankName); if (b) b.accs.push(a); });
+            customBanks.forEach(ensure);
+            return Array.from(map.values()).sort((a, b) => b.totalDebt - a.totalDebt);
+        }
 
         function renderApp() {
-            let remLoan = 0, moLoan = 0, totRepay = 0, paidAmt = 0;
-            loans.forEach(l => {
-                const rc = Math.max(0, l.totalInstallments - l.paidInstallments);
-                remLoan += rc * l.monthlyInstallment; totRepay += l.totalInstallments * l.monthlyInstallment; paidAmt += l.paidInstallments * l.monthlyInstallment;
-                if (rc > 0) moLoan += l.monthlyInstallment;
-            });
-            let kmhUsed = 0, kmhInt = 0;
-            kmhAccounts.forEach(k => { kmhUsed += Number(k.usedAmount) || 0; kmhInt += calcKmhInterest(k.usedAmount, k.monthlyRate); });
-            let ccDebt = 0, ccStat = 0, ccMin = 0;
-            creditCards.forEach(c => { const s = calculateCardSummary(c); ccDebt += s.totalDebt; ccStat += s.statement; ccMin += s.minDue; });
-
-            document.getElementById('stat-remaining-debt').textContent = formatCurrency(remLoan + kmhUsed + ccDebt);
-            document.getElementById('stat-remaining-principal').innerHTML = `Kredi: <b>${formatCurrency(remLoan)}</b> • Kart: <b class="text-purple-700">${formatCurrency(ccDebt)}</b> • KMH: <b class="text-sky-700">${formatCurrency(kmhUsed)}</b>`;
-            document.getElementById('stat-monthly-burden').textContent = formatCurrency(moLoan + kmhInt + ccStat);
-            document.getElementById('stat-monthly-detail').textContent = `Kredi: ${formatCurrency(moLoan)} + Kart: ${formatCurrency(ccStat)} + KMH: ${formatCurrency(kmhInt)}`;
-            document.getElementById('stat-cc-debt').textContent = formatCurrency(ccDebt);
-            document.getElementById('stat-cc-limit-info').innerHTML = `Ekstre: <b class="text-purple-700">${formatCurrency(ccStat)}</b> • Asgari: <b class="text-amber-700">${formatCurrency(ccMin)}</b>`;
-            const pct = totRepay > 0 ? Math.round((paidAmt / totRepay) * 100) : 0;
-            document.getElementById('stat-progress-percent').textContent = `%${pct}`;
-            document.getElementById('stat-kmh-mini').textContent = `KMH: ${formatCurrency(kmhUsed)}`;
-            document.getElementById('stat-progress-bar').style.width = `${pct}%`;
-
-            renderUpcomingStrip();
+            if (!cloudConfig) return;
+            updateDashboard();
+            renderUpcoming();
             renderBanksAccordion();
             renderChart();
             renderCashflow();
         }
 
-        function renderUpcomingStrip() {
+        function updateDashboard() {
+            let lRem = 0, lBurden = 0, lPaid = 0, lAll = 0, kUsed = 0, kInt = 0, cDebt = 0, cStmt = 0, cMin = 0;
+            loans.forEach(l => {
+                const rCount = Math.max(0, l.totalInstallments - l.paidInstallments);
+                lAll += l.monthlyInstallment * l.totalInstallments;
+                lPaid += l.monthlyInstallment * l.paidInstallments;
+                lRem += l.monthlyInstallment * rCount;
+                if (rCount > 0) lBurden += l.monthlyInstallment;
+            });
+            kmhAccounts.forEach(k => { const u = Number(k.usedAmount) || 0; kUsed += u; kInt += kmhInterest(u, k.monthlyRate); });
+            creditCards.forEach(c => { const s = calculateCardSummary(c); cDebt += s.totalDebt; cStmt += s.statement; cMin += s.minDue; });
+            const pct = lAll > 0 ? Math.round((lPaid / lAll) * 100) : 0;
+
+            document.getElementById('stat-remaining-debt').textContent = formatCurrency(lRem + kUsed + cDebt);
+            document.getElementById('stat-remaining-principal').textContent = `Kredi: ${formatCurrency(lRem)} • Kart: ${formatCurrency(cDebt)} • KMH: ${formatCurrency(kUsed)}`;
+            document.getElementById('stat-monthly-burden').textContent = formatCurrency(lBurden + cStmt + kInt);
+            document.getElementById('stat-monthly-detail').textContent = `Kredi: ${formatCurrency(lBurden)} + Kart: ${formatCurrency(cStmt)} + KMH: ${formatCurrency(kInt)}`;
+            document.getElementById('stat-cc-debt').textContent = formatCurrency(cDebt);
+            document.getElementById('stat-cc-limit-info').textContent = `Ekstre: ${formatCurrency(cStmt)} • Asgari: ${formatCurrency(cMin)}`;
+            document.getElementById('stat-progress-percent').textContent = `%${pct}`;
+            document.getElementById('stat-kmh-mini').textContent = `KMH: ${formatCurrency(kUsed)}`;
+            document.getElementById('stat-progress-bar').style.width = `${pct}%`;
+        }
+
+        function renderUpcoming() {
             const sec = document.getElementById('upcoming-payments-section');
-            const strip = document.getElementById('upcoming-payments-strip');
+            const list = document.getElementById('upcoming-payments-list');
             const today = new Date(); today.setHours(0, 0, 0, 0);
             const items = [];
             loans.forEach(l => {
                 if (l.paidInstallments >= l.totalInstallments) return;
-                const nd = addMonthsWithAnchorDay(l.startDate, l.paidInstallments); nd.setHours(0, 0, 0, 0);
-                const diff = Math.round((nd - today) / 86400000);
-                if (diff <= 30) items.push({ bank: l.bankName, amt: l.monthlyInstallment, diff });
+                const next = addMonthsWithAnchorDay(l.startDate, l.paidInstallments); next.setHours(0, 0, 0, 0);
+                const diff = Math.round((next - today) / 86400000);
+                if (diff <= 30) items.push({ bank: l.bankName, diff, amt: l.monthlyInstallment, label: diff < 0 ? `${Math.abs(diff)}g gecikti` : (diff === 0 ? 'Bugün' : `${diff}g kaldı`) });
             });
             items.sort((a, b) => a.diff - b.diff);
-            if (!items.length) return sec.classList.add('hidden');
+            if (items.length === 0) { sec.classList.add('hidden'); return; }
             sec.classList.remove('hidden');
-            strip.innerHTML = items.slice(0, 6).map(i => `
-                <button onclick="expandedBanks.clear(); expandedBanks.add('${escapeHTML(i.bank)}'); renderBanksAccordion();" class="text-left p-2.5 rounded-xl border ${i.diff < 0 ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'} flex items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-navy-900 truncate">${escapeHTML(i.bank)}</span>
-                    <span class="font-extrabold ${i.diff < 0 ? 'text-rose-600' : 'text-amber-700'} shrink-0">${formatCurrency(i.amt)}</span>
-                </button>`).join('');
+            document.getElementById('upcoming-count-badge').textContent = items.length;
+            list.innerHTML = items.map(it => `
+                <button onclick="openBankAndScroll('${escapeHTML(it.bank).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${it.diff < 0 ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-900'}">
+                    <span>${escapeHTML(it.bank)}</span>
+                    <strong>${formatCurrency(it.amt)}</strong>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/80">${it.label}</span>
+                </button>
+            `).join('');
         }
 
-        function getAllBanks() {
-            const map = new Map();
-            const get = (n) => { n = (n || '').trim(); if (!n) return null; if (!map.has(n)) map.set(n, { name: n, debt: 0 }); return map.get(n); };
-            loans.forEach(l => { const b = get(l.bankName); if (b) b.debt += Math.max(0, l.totalInstallments - l.paidInstallments) * l.monthlyInstallment; });
-            creditCards.forEach(c => { const b = get(c.bankName); if (b) b.debt += calculateCardSummary(c).totalDebt; });
-            kmhAccounts.forEach(k => { const b = get(k.bankName); if (b) b.debt += Number(k.usedAmount) || 0; });
-            bankAccounts.forEach(a => get(a.bankName));
-            customBanks.forEach(n => get(n));
-            return Array.from(map.values()).sort((a, b) => b.debt - a.debt);
-        }
-
-        function toggleBankAccordion(n) { expandedBanks.has(n) ? expandedBanks.delete(n) : (expandedBanks.clear(), expandedBanks.add(n)); renderBanksAccordion(); }
-        function toggleExpandAllBanks() {
-            const all = getAllBanks();
-            expandedBanks.size === all.length ? expandedBanks.clear() : all.forEach(b => expandedBanks.add(b.name));
-            renderBanksAccordion();
-        }
+        function openBankAndScroll(name) { expandedBanks.clear(); expandedBanks.add(name); renderBanksAccordion(); }
+        function toggleBankAccordion(name) { if (expandedBanks.has(name)) expandedBanks.delete(name); else { expandedBanks.clear(); expandedBanks.add(name); } renderBanksAccordion(); }
+        function toggleExpandAllBanks() { const bs = getAllUniqueBanks(); if (expandedBanks.size === bs.length) expandedBanks.clear(); else bs.forEach(b => expandedBanks.add(b.name)); renderBanksAccordion(); }
 
         function renderBanksAccordion() {
-            const banks = getAllBanks();
+            const container = document.getElementById('banks-accordion-container');
+            const banks = getAllUniqueBanks();
             document.getElementById('banks-total-count').textContent = banks.length;
-            const c = document.getElementById('banks-accordion-container');
-            if (!banks.length) { c.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300 text-xs text-slate-500">Henüz banka yok. Sağ üstteki <b>+ Banka</b> butonundan ekleyin.</div>`; return; }
+            document.getElementById('btn-expand-all-banks').innerHTML = (banks.length > 0 && expandedBanks.size === banks.length)
+                ? '<i class="fa-solid fa-angles-up mr-1"></i> Tümünü Kapat'
+                : '<i class="fa-solid fa-angles-down mr-1"></i> Tümünü Aç';
 
-            c.innerHTML = banks.map(b => {
-                const open = expandedBanks.has(b.name), safe = escapeHTML(b.name).replace(/'/g, "\\'");
-                const accs = bankAccounts.filter(a => a.bankName === b.name);
-                const kmhs = kmhAccounts.filter(k => k.bankName === b.name);
-                const cards = creditCards.filter(x => x.bankName === b.name);
-                const bl = loans.filter(l => l.bankName === b.name);
+            if (banks.length === 0) {
+                container.innerHTML = '<div class="bg-white rounded-2xl p-8 text-center border border-dashed text-xs text-slate-500">Henüz kayıtlı banka yok. Üstteki <strong>+ Banka</strong> butonunu kullanın.</div>';
+                return;
+            }
 
-                return `<div class="bg-white rounded-2xl shadow-sm border ${open ? 'border-navy-900' : 'border-slate-200'} overflow-hidden">
-                    <div onclick="toggleBankAccordion('${safe}')" class="p-4 cursor-pointer flex items-center justify-between gap-3 ${open ? 'bg-navy-900 text-white' : 'hover:bg-slate-50 text-navy-900'}">
+            const filter = document.getElementById('filter-status').value;
+            container.innerHTML = banks.map(b => {
+                const isExp = expandedBanks.has(b.name);
+                const safeB = escapeHTML(b.name).replace(/'/g, "\\'");
+                const visibleLoans = b.loans.filter(l => filter === 'all' ? true : (filter === 'active' ? l.paidInstallments < l.totalInstallments : l.paidInstallments >= l.totalInstallments));
+
+                return `
+                <div class="bg-white rounded-2xl shadow-sm border ${isExp ? 'border-navy-900' : 'border-slate-200'} overflow-hidden">
+                    <div onclick="toggleBankAccordion('${safeB}')" class="p-4 cursor-pointer flex flex-wrap items-center justify-between gap-3 ${isExp ? 'bg-navy-900 text-white' : 'bg-white text-navy-900 hover:bg-slate-50'} transition">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl ${open ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-100 text-navy-900'} flex items-center justify-center font-extrabold text-xs shrink-0">${b.name.slice(0,2).toUpperCase()}</div>
-                            <h3 class="font-bold text-sm sm:text-base truncate">${escapeHTML(b.name)}</h3>
+                            <div class="w-10 h-10 rounded-xl ${isExp ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-100 text-navy-900'} flex items-center justify-center font-extrabold text-sm shrink-0">${escapeHTML(b.name.substring(0, 2).toUpperCase())}</div>
+                            <div class="min-w-0">
+                                <h3 class="font-extrabold text-base truncate">${escapeHTML(b.name)}</h3>
+                                <p class="text-[11px] ${isExp ? 'text-slate-300' : 'text-slate-500'}">Kredi: ${formatCurrency(b.lRem)} • Kart: ${formatCurrency(b.cDebt)} • KMH: ${formatCurrency(b.kDebt)}</p>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0">
-                            <span class="font-extrabold text-sm sm:text-base ${open ? 'text-emerald-400' : 'text-navy-900'}">${formatCurrency(b.debt)}</span>
-                            <i class="fa-solid ${open ? 'fa-chevron-up' : 'fa-chevron-down'} text-xs opacity-70"></i>
+                        <div class="flex items-center gap-3 ml-auto">
+                            <div class="text-right">
+                                <span class="text-[10px] text-slate-400 block">Toplam Borç</span>
+                                <span class="text-base font-extrabold ${isExp ? 'text-emerald-400' : 'text-navy-900'}">${formatCurrency(b.totalDebt)}</span>
+                            </div>
+                            <i class="fa-solid ${isExp ? 'fa-chevron-up' : 'fa-chevron-down'} text-xs"></i>
                         </div>
                     </div>
-                    ${open ? `<div class="p-4 bg-slate-50/70 border-t border-slate-200 space-y-4">
-                        <div class="flex flex-wrap gap-1.5 bg-white p-2.5 rounded-xl border border-slate-200">
-                            <button onclick="openBankAccountModal('${safe}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">+ IBAN</button>
-                            <button onclick="openKmhModal('${safe}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-semibold">+ KMH</button>
-                            <button onclick="openCardModal('${safe}')" class="px-2.5 py-1.5 rounded-lg bg-purple-600 text-white text-xs font-semibold">+ Kart</button>
-                            <button onclick="openFormModal('${safe}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+ Kredi</button>
+
+                    ${isExp ? `
+                    <div class="p-4 bg-slate-50 border-t space-y-4">
+                        <div class="flex flex-wrap items-center gap-1.5 bg-white p-2.5 rounded-xl border">
+                            <span class="text-[11px] font-bold text-slate-600 mr-1">Ekle:</span>
+                            <button onclick="openBankAccFor('${safeB}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">+ IBAN</button>
+                            <button onclick="openKmhFor('${safeB}')" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-semibold">+ KMH</button>
+                            <button onclick="openCardFor('${safeB}')" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-xs font-semibold">+ Kart</button>
+                            <button onclick="openLoanFor('${safeB}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">+ Kredi</button>
                         </div>
-                        ${accs.length ? `<div class="space-y-2">${accs.map(a => `<div class="bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold">${escapeHTML(a.title)}</div><div class="font-mono text-[11px] text-slate-600 whitespace-nowrap overflow-x-auto">${escapeHTML(a.iban)}</div></div><button onclick="navigator.clipboard?.writeText('${escapeHTML(a.iban).replace(/\s/g,'')}'); showToast('IBAN kopyalandı','success');" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold shrink-0"><i class="fa-regular fa-copy"></i></button></div>`).join('')}</div>` : ''}
-                        ${kmhs.length ? `<div class="space-y-2">${kmhs.map(k => `<div class="bg-white rounded-xl p-3 border border-slate-200 flex items-center justify-between gap-2 text-xs"><div><b>${escapeHTML(k.label)}</b><div class="text-slate-500">Borç: <b class="text-rose-600">${formatCurrency(k.usedAmount)}</b> / ${formatCurrency(k.limit)}</div></div><div class="flex gap-1"><button onclick="editKmh('${k.id}')" class="p-1.5 text-slate-500"><i class="fa-solid fa-pen"></i></button><button onclick="askDelete('kmh','${k.id}')" class="p-1.5 text-rose-500"><i class="fa-solid fa-trash"></i></button></div></div>`).join('')}</div>` : ''}
-                        ${cards.length ? `<div class="space-y-2">${cards.map(x => { const s = calculateCardSummary(x); const pct = s.limit > 0 ? Math.min(100, Math.round((s.totalDebt/s.limit)*100)) : 0; return `<div class="bg-white rounded-xl p-3.5 border border-slate-200 space-y-2.5 text-xs"><div class="flex justify-between items-start"><div><b class="text-sm">${escapeHTML(x.cardName)}</b><div class="text-slate-500">Kesim: ${x.cutoffDay} • Son Ödeme: ${x.dueDay}</div></div><div class="text-right"><div class="font-extrabold text-purple-700 text-sm">${formatCurrency(s.statement)}</div><div class="text-[11px] text-amber-700 font-bold">Asgari: ${formatCurrency(s.minDue)}</div></div></div><div class="w-full bg-slate-100 rounded-full h-1.5"><div class="bg-purple-600 h-1.5 rounded-full" style="width:${pct}%"></div></div><div class="flex flex-wrap gap-1.5">${s.minDue > 0 ? `<button onclick="payCardMin('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-semibold">Asgari Öde</button>` : ''}${s.statement > 0 ? `<button onclick="payCardAll('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Dönem Borcu Öde</button>` : ''}<button onclick="editCard('${x.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">Düzenle</button><button onclick="askDelete('card','${x.id}')" class="p-1.5 text-rose-500 ml-auto"><i class="fa-solid fa-trash"></i></button></div></div>`; }).join('')}</div>` : ''}
-                        ${bl.length ? `<div class="space-y-2">${bl.map(l => { const rc = Math.max(0, l.totalInstallments - l.paidInstallments); return `<div class="bg-white rounded-xl p-3.5 border border-slate-200 text-xs space-y-2"><div class="flex justify-between"><div><b>${escapeHTML(l.loanType)}</b><div class="text-slate-500">Ödenen: ${l.paidInstallments}/${l.totalInstallments}</div></div><div class="text-right font-extrabold text-sm">${formatCurrency(l.monthlyInstallment)}/ay</div></div><div class="flex gap-1.5">${rc > 0 ? `<button onclick="payLoan('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">1 Taksit Öde</button>` : ''}<button onclick="editLoan('${l.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 font-semibold">Düzenle</button><button onclick="askDelete('loan','${l.id}')" class="p-1.5 text-rose-500 ml-auto"><i class="fa-solid fa-trash"></i></button></div></div>`; }).join('')}</div>` : ''}
+
+                        ${b.accs.length > 0 ? `
+                        <div class="space-y-2">
+                            <h4 class="text-[11px] font-bold uppercase text-indigo-800">Hesap & IBAN (${b.accs.length})</h4>
+                            ${b.accs.map(a => `
+                            <div class="bg-white rounded-xl p-3 border flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-navy-900">${escapeHTML(a.title)}</div>
+                                    <div class="font-mono text-[11px] sm:text-xs font-semibold text-slate-700 whitespace-nowrap overflow-x-auto">${escapeHTML(a.iban)}</div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="copyText('${escapeHTML(a.iban)}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold"><i class="fa-regular fa-copy mr-1"></i>Kopyala</button>
+                                    <button onclick="askDelete('acc','${a.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                </div>
+                            </div>`).join('')}
+                        </div>` : ''}
+
+                        ${b.kmhs.length > 0 ? `
+                        <div class="space-y-2">
+                            <h4 class="text-[11px] font-bold uppercase text-sky-800">Ek Hesap / KMH (${b.kmhs.length})</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${b.kmhs.map(k => {
+                                const used = Number(k.usedAmount) || 0, lim = Number(k.limit) || 0;
+                                return `
+                                <div class="bg-white rounded-xl p-3.5 border space-y-2">
+                                    <div class="flex justify-between items-start">
+                                        <div><div class="font-bold text-sm text-navy-900">${escapeHTML(k.label || 'KMH')}</div><div class="text-[11px] text-slate-500">Tahmini Faiz: ${formatCurrency(kmhInterest(used, k.monthlyRate))}/ay</div></div>
+                                        <button onclick="askDelete('kmh','${k.id}')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                    </div>
+                                    <div class="grid grid-cols-3 text-xs bg-slate-50 p-2 rounded-lg">
+                                        <div><span class="text-[10px] text-slate-400 block">Limit</span><strong>${formatCurrency(lim)}</strong></div>
+                                        <div><span class="text-[10px] text-slate-400 block">Borç</span><strong class="text-rose-600">${formatCurrency(used)}</strong></div>
+                                        <div class="text-right"><span class="text-[10px] text-slate-400 block">Kalan</span><strong class="text-emerald-600">${formatCurrency(Math.max(0, lim - used))}</strong></div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                            </div>
+                        </div>` : ''}
+
+                        ${b.cards.length > 0 ? `
+                        <div class="space-y-2">
+                            <h4 class="text-[11px] font-bold uppercase text-purple-800">Kredi Kartları (${b.cards.length})</h4>
+                            ${b.cards.map(c => {
+                                const s = calculateCardSummary(c);
+                                const pct = s.limit > 0 ? Math.min(100, Math.round((s.totalDebt / s.limit) * 100)) : 0;
+                                const estMinInterest = s.statement > s.minDue ? (s.statement - s.minDue) * 0.0425 * 1.3 : 0;
+                                return `
+                                <div class="bg-white rounded-xl p-4 border space-y-3">
+                                    <div class="flex justify-between items-start gap-2">
+                                        <div><div class="font-bold text-sm text-navy-900">${escapeHTML(c.cardName)}</div><div class="text-[11px] text-slate-500">Kesim: ${c.cutoffDay} • Son Ödeme: ${c.dueDay}</div></div>
+                                        <div class="text-right">
+                                            <span class="text-[10px] text-slate-400 block">Dönem Borcu</span>
+                                            <span class="text-base font-extrabold text-purple-700">${formatCurrency(s.statement)}</span>
+                                            <span class="block text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full mt-0.5">Asgari (${s.isManual ? 'Özel' : '%' + s.autoRatePercent}): ${formatCurrency(s.minDue)}</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>Limit Kullanımı: <strong>%${pct}</strong></span><span>Kalan: ${formatCurrency(s.available)}</span></div>
+                                        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden"><div class="${pct >= 85 ? 'bg-rose-500' : 'bg-purple-600'} h-2 rounded-full" style="width:${pct}%"></div></div>
+                                    </div>
+                                    ${estMinInterest > 10 ? `<p class="text-[10px] text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">Asgari ödenirse kalan borca tahmini aylık faiz+vergi: <strong>${formatCurrency(estMinInterest)}</strong></p>` : ''}
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button onclick="openExpenseEntryModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold">Anlık Harcama</button>
+                                        ${s.minDue > 0 ? `<button onclick="payCardMin('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold">Asgari Öde</button>` : ''}
+                                        ${s.statement > 0 ? `<button onclick="payCardFull('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Dönem Borcunu Öde</button>` : ''}
+                                        <button onclick="editCard('${c.id}')" class="p-1.5 text-slate-500 hover:bg-slate-100 rounded-lg ml-auto"><i class="fa-solid fa-pen-to-square text-xs"></i></button>
+                                        <button onclick="askDelete('card','${c.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>` : ''}
+
+                        ${visibleLoans.length > 0 ? `
+                        <div class="space-y-2">
+                            <h4 class="text-[11px] font-bold uppercase text-emerald-800">Taksitli Krediler (${visibleLoans.length})</h4>
+                            ${visibleLoans.map(l => {
+                                const rem = Math.max(0, l.totalInstallments - l.paidInstallments);
+                                const pct = Math.round((l.paidInstallments / l.totalInstallments) * 100);
+                                return `
+                                <div class="bg-white rounded-xl p-4 border space-y-2.5">
+                                    <div class="flex justify-between items-start">
+                                        <div><span class="text-[10px] font-semibold bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full">${escapeHTML(l.loanType)}</span><div class="text-xs text-slate-500 mt-1">Anapara: ${formatCurrency(l.principal)} • Ödenen: ${l.paidInstallments}/${l.totalInstallments}</div></div>
+                                        <div class="text-right"><span class="text-[10px] text-slate-400 block">Aylık Taksit</span><strong class="text-base text-navy-900">${formatCurrency(l.monthlyInstallment)}</strong></div>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden"><div class="bg-navy-900 h-2 rounded-full" style="width:${pct}%"></div></div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                        <span>Kalan: <strong class="text-rose-600">${formatCurrency(rem * l.monthlyInstallment)}</strong> (${rem} ay)</span>
+                                        <div class="flex gap-1.5">
+                                            ${rem > 0 ? `<button onclick="payOneLoan('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-semibold">1 Taksit Öde</button>` : ''}
+                                            <button onclick="askDelete('loan','${l.id}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash-can"></i></button>
+                                        </div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>` : ''}
                     </div>` : ''}
                 </div>`;
             }).join('');
         }
 
         function renderChart() {
-            const totals = {};
-            loans.forEach(l => { const r = Math.max(0, l.totalInstallments - l.paidInstallments) * l.monthlyInstallment; if (r > 0) totals[l.bankName] = (totals[l.bankName] || 0) + r; });
-            kmhAccounts.forEach(k => { if (k.usedAmount > 0) totals[k.bankName] = (totals[k.bankName] || 0) + Number(k.usedAmount); });
-            creditCards.forEach(c => { const d = calculateCardSummary(c).totalDebt; if (d > 0) totals[c.bankName] = (totals[c.bankName] || 0) + d; });
-            const labels = Object.keys(totals), data = Object.values(totals);
+            const ctx = document.getElementById('bankChart').getContext('2d');
+            const banks = getAllUniqueBanks().filter(b => b.totalDebt > 0);
             if (bankChartInstance) bankChartInstance.destroy();
-            document.getElementById('no-chart-data').classList.toggle('hidden', labels.length > 0);
-            document.getElementById('bankChart').classList.toggle('hidden', labels.length === 0);
-            if (!labels.length) return;
-            bankChartInstance = new Chart(document.getElementById('bankChart'), {
+            document.getElementById('bankChart').classList.toggle('hidden', banks.length === 0);
+            document.getElementById('no-chart-data').classList.toggle('hidden', banks.length > 0);
+            if (banks.length === 0) return;
+            bankChartInstance = new Chart(ctx, {
                 type: 'doughnut',
-                data: { labels, datasets: [{ data, backgroundColor: ['#0f172a','#10b981','#0284c7','#f59e0b','#6366f1','#8b5cf6'] }] },
-                options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+                data: { labels: banks.map(b => b.name), datasets: [{ data: banks.map(b => b.totalDebt), backgroundColor: ['#0f172a', '#10b981', '#0284c7', '#f59e0b', '#6366f1', '#8b5cf6'] }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
             });
         }
 
         function renderCashflow() {
-            const t = new Date(), list = [];
+            const el = document.getElementById('cashflow-projection');
+            const today = new Date(), months = [];
             for (let m = 0; m < 6; m++) {
-                const d = new Date(t.getFullYear(), t.getMonth() + m, 1);
-                list.push({ y: d.getFullYear(), m: d.getMonth(), label: d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }), amt: 0 });
+                const d = new Date(today.getFullYear(), today.getMonth() + m, 1);
+                months.push({ y: d.getFullYear(), m: d.getMonth(), label: d.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }), total: 0 });
             }
             loans.forEach(l => {
                 for (let i = l.paidInstallments; i < l.totalInstallments; i++) {
                     const d = addMonthsWithAnchorDay(l.startDate, i);
-                    const b = list.find(x => x.y === d.getFullYear() && x.m === d.getMonth());
-                    if (b) b.amt += l.monthlyInstallment;
+                    const b = months.find(x => x.y === d.getFullYear() && x.m === d.getMonth());
+                    if (b) b.total += l.monthlyInstallment;
                 }
             });
-            document.getElementById('cashflow-projection').innerHTML = list.map(x => `<div class="flex justify-between text-xs p-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-semibold text-slate-700">${x.label}</span><span class="font-bold text-navy-900">${formatCurrency(x.amt)}</span></div>`).join('');
+            el.innerHTML = months.map(x => `<div class="flex justify-between text-xs p-2.5 bg-slate-50 rounded-xl"><span class="font-semibold text-slate-700">${x.label}</span><strong class="text-navy-900">${formatCurrency(x.total)}</strong></div>`).join('');
         }
 
-        // CRUD & Modals
-        function openNewBankModal() { document.getElementById('new-bank-name-input').value = ''; document.getElementById('new-bank-modal').classList.remove('hidden'); }
-        function closeNewBankModal() { document.getElementById('new-bank-modal').classList.add('hidden'); }
+        // CRUD & MODALLAR
+        function openNewBankModal() { if (!cloudConfig) { openCloudModal(); return; } document.getElementById('new-bank-name-input').value = ''; document.getElementById('new-bank-modal').classList.remove('hidden'); }
+        function closeNewBankModal() { closeModal('new-bank-modal'); }
         function saveNewBank(e) {
             e.preventDefault();
-            const n = document.getElementById('new-bank-name-input').value.trim(), act = document.getElementById('new-bank-initial-action').value;
-            if (!customBanks.includes(n)) customBanks.push(n);
-            saveAll(); closeNewBankModal(); expandedBanks.clear(); expandedBanks.add(n); renderApp();
-            if (act === 'CARD_NEW') openCardModal(n); else if (act === 'KMH_NEW') openKmhModal(n); else if (act === 'IBAN_NEW') openBankAccountModal(n); else if (act === 'LOAN_NEW') openFormModal(n);
+            const name = document.getElementById('new-bank-name-input').value.trim();
+            const act = document.getElementById('new-bank-initial-action').value;
+            if (!name) return;
+            if (!customBanks.some(b => b.toLowerCase() === name.toLowerCase())) customBanks.push(name);
+            saveAll(); closeNewBankModal(); expandedBanks.clear(); expandedBanks.add(name); renderApp();
+            if (act === 'CARD_NEW') openCardFor(name);
+            else if (act === 'KMH_NEW') openKmhFor(name);
+            else if (act === 'IBAN_NEW') openBankAccFor(name);
+            else if (act === 'LOAN_NEW') openLoanFor(name);
         }
 
-        function openFormModal(bank = '') { document.getElementById('loan-form').reset(); document.getElementById('loan-id').value = ''; if (bank) document.getElementById('bank-name').value = bank; document.getElementById('start-date').value = toISODateString(new Date()); document.getElementById('form-modal').classList.remove('hidden'); }
-        function closeFormModal() { document.getElementById('form-modal').classList.add('hidden'); }
-        function editLoan(id) {
-            const l = loans.find(x => x.id === id); if (!l) return;
-            document.getElementById('loan-id').value = l.id; document.getElementById('bank-name').value = l.bankName; document.getElementById('loan-type').value = l.loanType;
-            document.getElementById('principal').value = l.principal; document.getElementById('interest-rate').value = l.interestRate; document.getElementById('monthly-installment').value = l.monthlyInstallment;
-            document.getElementById('start-date').value = l.startDate; document.getElementById('total-installments').value = l.totalInstallments; document.getElementById('paid-installments').value = l.paidInstallments;
-            document.getElementById('form-modal').classList.remove('hidden');
-        }
-        function saveLoan(e) {
+        function openBankAccFor(b) { document.getElementById('bank-acc-form').reset(); document.getElementById('bank-acc-id').value = ''; document.getElementById('bank-acc-bank').value = b; document.getElementById('bank-acc-modal').classList.remove('hidden'); }
+        function saveBankAccount(e) {
             e.preventDefault();
-            const id = document.getElementById('loan-id').value;
-            const obj = { id: id || 'loan-' + Date.now(), bankName: document.getElementById('bank-name').value.trim(), loanType: document.getElementById('loan-type').value, principal: +document.getElementById('principal').value, interestRate: +document.getElementById('interest-rate').value, monthlyInstallment: +document.getElementById('monthly-installment').value, startDate: document.getElementById('start-date').value, totalInstallments: +document.getElementById('total-installments').value, paidInstallments: +document.getElementById('paid-installments').value || 0 };
-            if (id) { const i = loans.findIndex(x => x.id === id); if (i > -1) loans[i] = obj; } else loans.unshift(obj);
-            saveAll(); closeFormModal(); renderApp(); showToast('Kredi kaydedildi.', 'success');
+            const b = document.getElementById('bank-acc-bank').value.trim();
+            bankAccounts.unshift({ id: 'acc-' + Date.now(), bankName: b, title: document.getElementById('bank-acc-title').value.trim(), iban: document.getElementById('bank-acc-iban').value.trim(), holderName: document.getElementById('bank-acc-holder').value.trim() });
+            saveAll(); closeModal('bank-acc-modal'); renderApp();
         }
-        function payLoan(id) { const l = loans.find(x => x.id === id); if (l && l.paidInstallments < l.totalInstallments) { l.paidInstallments++; saveAll(); renderApp(); showToast('1 taksit ödendi.', 'success'); } }
+        function formatIbanInput(el) { el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 26).replace(/(.{4})/g, '$1 ').trim(); }
 
-        function openCardModal(bank = '') { document.getElementById('cc-form').reset(); document.getElementById('cc-id').value = ''; if (bank) document.getElementById('cc-bank-name').value = bank; document.getElementById('cc-modal').classList.remove('hidden'); }
-        function closeCardModal() { document.getElementById('cc-modal').classList.add('hidden'); }
+        function openKmhFor(b) { document.getElementById('kmh-form').reset(); document.getElementById('kmh-id').value = ''; document.getElementById('kmh-bank-name').value = b; document.getElementById('kmh-modal').classList.remove('hidden'); }
+        function saveKmh(e) {
+            e.preventDefault();
+            kmhAccounts.unshift({ id: 'kmh-' + Date.now(), bankName: document.getElementById('kmh-bank-name').value.trim(), label: document.getElementById('kmh-label').value.trim(), limit: parseFloat(document.getElementById('kmh-limit').value) || 0, usedAmount: parseFloat(document.getElementById('kmh-used').value) || 0, monthlyRate: parseFloat(document.getElementById('kmh-rate').value) || 4.25 });
+            saveAll(); closeModal('kmh-modal'); renderApp();
+        }
+
+        function openCardFor(b) { document.getElementById('cc-form').reset(); document.getElementById('cc-id').value = ''; document.getElementById('cc-bank-name').value = b; document.getElementById('cc-modal').classList.remove('hidden'); }
         function editCard(id) {
             const c = creditCards.find(x => x.id === id); if (!c) return;
             document.getElementById('cc-id').value = c.id; document.getElementById('cc-bank-name').value = c.bankName; document.getElementById('cc-card-name').value = c.cardName;
-            document.getElementById('cc-limit').value = c.limit; document.getElementById('cc-single-debt').value = c.singleDebt; document.getElementById('cc-cutoff-day').value = c.cutoffDay;
-            document.getElementById('cc-due-day').value = c.dueDay; document.getElementById('cc-custom-min').value = c.customMinPayment ?? '';
+            document.getElementById('cc-limit').value = c.limit; document.getElementById('cc-single-debt').value = c.singleDebt || 0;
+            document.getElementById('cc-cutoff-day').value = c.cutoffDay; document.getElementById('cc-due-day').value = c.dueDay;
+            document.getElementById('cc-custom-min').value = c.customMinPayment ?? '';
             document.getElementById('cc-modal').classList.remove('hidden');
         }
         function saveCard(e) {
             e.preventDefault();
-            const id = document.getElementById('cc-id').value, cm = document.getElementById('cc-custom-min').value.trim();
-            const old = creditCards.find(x => x.id === id) || {};
-            const obj = { ...old, id: id || 'cc-' + Date.now(), bankName: document.getElementById('cc-bank-name').value.trim(), cardName: document.getElementById('cc-card-name').value.trim(), limit: +document.getElementById('cc-limit').value || 0, singleDebt: +document.getElementById('cc-single-debt').value || 0, cutoffDay: +document.getElementById('cc-cutoff-day').value || 29, dueDay: +document.getElementById('cc-due-day').value || 9, customMinPayment: cm !== '' ? +cm : null, installments: old.installments || [], recentSpends: old.recentSpends || [] };
-            if (id) { const i = creditCards.findIndex(x => x.id === id); if (i > -1) creditCards[i] = obj; } else creditCards.unshift(obj);
-            saveAll(); closeCardModal(); renderApp(); showToast('Kart kaydedildi.', 'success');
+            const id = document.getElementById('cc-id').value;
+            const rawMin = document.getElementById('cc-custom-min').value.trim();
+            const data = {
+                id: id || ('cc-' + Date.now()),
+                bankName: document.getElementById('cc-bank-name').value.trim(),
+                cardName: document.getElementById('cc-card-name').value.trim(),
+                limit: parseFloat(document.getElementById('cc-limit').value) || 0,
+                singleDebt: parseFloat(document.getElementById('cc-single-debt').value) || 0,
+                cutoffDay: parseInt(document.getElementById('cc-cutoff-day').value) || 29,
+                dueDay: parseInt(document.getElementById('cc-due-day').value) || 9,
+                customMinPayment: rawMin !== '' ? parseFloat(rawMin) : null
+            };
+            if (id) { const idx = creditCards.findIndex(x => x.id === id); if (idx !== -1) creditCards[idx] = { ...creditCards[idx], ...data }; }
+            else creditCards.unshift({ ...data, installments: [], recentSpends: [] });
+            saveAll(); closeModal('cc-modal'); renderApp();
         }
         function payCardMin(id) {
             const c = creditCards.find(x => x.id === id); if (!c) return;
-            const s = calculateCardSummary(c); c.singleDebt = Math.max(0, +(c.singleDebt - s.minDue).toFixed(2)); c.customMinPayment = 0;
-            saveAll(); renderApp(); showToast(`Asgari ödeme (${formatCurrency(s.minDue)}) işlendi.`, 'success');
+            const s = calculateCardSummary(c);
+            c.singleDebt = Math.max(0, Number(((Number(c.singleDebt) || 0) - s.minDue).toFixed(2)));
+            c.customMinPayment = 0; saveAll(); renderApp(); showToast('Asgari ödeme işlendi.', 'success');
         }
-        function payCardAll(id) {
+        function payCardFull(id) {
             const c = creditCards.find(x => x.id === id); if (!c) return;
-            c.singleDebt = 0; c.customMinPayment = null; (c.installments || []).forEach(i => { if (i.paidMonths < i.totalMonths) i.paidMonths++; });
+            c.singleDebt = 0; c.customMinPayment = null;
+            (c.installments || []).forEach(i => { if (i.paidMonths < i.totalMonths) i.paidMonths++; });
             saveAll(); renderApp(); showToast('Dönem borcu ödendi.', 'success');
         }
 
-        function openKmhModal(bank = '') { document.getElementById('kmh-form').reset(); document.getElementById('kmh-id').value = ''; if (bank) document.getElementById('kmh-bank-name').value = bank; document.getElementById('kmh-modal').classList.remove('hidden'); }
-        function closeKmhModal() { document.getElementById('kmh-modal').classList.add('hidden'); }
-        function editKmh(id) {
-            const k = kmhAccounts.find(x => x.id === id); if (!k) return;
-            document.getElementById('kmh-id').value = k.id; document.getElementById('kmh-bank-name').value = k.bankName; document.getElementById('kmh-label').value = k.label;
-            document.getElementById('kmh-limit').value = k.limit; document.getElementById('kmh-used').value = k.usedAmount; document.getElementById('kmh-rate').value = k.monthlyRate;
-            document.getElementById('kmh-modal').classList.remove('hidden');
-        }
-        function saveKmh(e) {
+        function openLoanFor(b) { document.getElementById('loan-form').reset(); document.getElementById('loan-id').value = ''; document.getElementById('bank-name').value = b; document.getElementById('start-date').value = toISODateString(new Date()); document.getElementById('form-modal').classList.remove('hidden'); }
+        function saveLoan(e) {
             e.preventDefault();
-            const id = document.getElementById('kmh-id').value;
-            const obj = { id: id || 'kmh-' + Date.now(), bankName: document.getElementById('kmh-bank-name').value.trim(), label: document.getElementById('kmh-label').value.trim() || 'Ek Hesap', limit: +document.getElementById('kmh-limit').value || 0, usedAmount: +document.getElementById('kmh-used').value || 0, monthlyRate: +document.getElementById('kmh-rate').value || 4.25 };
-            if (id) { const i = kmhAccounts.findIndex(x => x.id === id); if (i > -1) kmhAccounts[i] = obj; } else kmhAccounts.unshift(obj);
-            saveAll(); closeKmhModal(); renderApp(); showToast('KMH kaydedildi.', 'success');
+            loans.unshift({
+                id: 'loan-' + Date.now(), bankName: document.getElementById('bank-name').value.trim(), loanType: document.getElementById('loan-type').value,
+                principal: parseFloat(document.getElementById('principal').value) || 0, interestRate: parseFloat(document.getElementById('interest-rate').value) || 0,
+                startDate: document.getElementById('start-date').value, totalInstallments: parseInt(document.getElementById('total-installments').value) || 12,
+                paidInstallments: parseInt(document.getElementById('paid-installments').value) || 0, monthlyInstallment: parseFloat(document.getElementById('monthly-installment').value) || 0
+            });
+            saveAll(); closeModal('form-modal'); renderApp();
         }
-
-        function formatIbanInput(el) { el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 26).replace(/(.{4})/g, '$1 ').trim(); }
-        function openBankAccountModal(bank = '') { document.getElementById('bank-acc-form').reset(); document.getElementById('bank-acc-id').value = ''; if (bank) document.getElementById('bank-acc-bank').value = bank; document.getElementById('bank-acc-modal').classList.remove('hidden'); }
-        function closeBankAccountModal() { document.getElementById('bank-acc-modal').classList.add('hidden'); }
-        function saveBankAccount(e) {
-            e.preventDefault();
-            const obj = { id: 'acc-' + Date.now(), bankName: document.getElementById('bank-acc-bank').value.trim(), title: document.getElementById('bank-acc-title').value.trim(), iban: document.getElementById('bank-acc-iban').value.trim() };
-            bankAccounts.unshift(obj); saveAll(); closeBankAccountModal(); renderApp(); showToast('IBAN kaydedildi.', 'success');
-        }
+        function payOneLoan(id) { const l = loans.find(x => x.id === id); if (l && l.paidInstallments < l.totalInstallments) { l.paidInstallments++; saveAll(); renderApp(); } }
 
         function askDelete(type, id) {
             document.getElementById('delete-modal').classList.remove('hidden');
             document.getElementById('confirm-delete-btn').onclick = () => {
-                if (type === 'loan') loans = loans.filter(x => x.id !== id);
-                if (type === 'card') creditCards = creditCards.filter(x => x.id !== id);
+                if (type === 'acc') bankAccounts = bankAccounts.filter(x => x.id !== id);
                 if (type === 'kmh') kmhAccounts = kmhAccounts.filter(x => x.id !== id);
-                saveAll(); renderApp(); closeDeleteModal(); showToast('Kayıt silindi.', 'info');
+                if (type === 'card') creditCards = creditCards.filter(x => x.id !== id);
+                if (type === 'loan') loans = loans.filter(x => x.id !== id);
+                saveAll(); closeModal('delete-modal'); renderApp();
             };
         }
-        function closeDeleteModal() { document.getElementById('delete-modal').classList.add('hidden'); }
 
-        // Harcama / Fiş Tarama
-        function openExpenseEntryModal() { document.getElementById('expense-entry-form').reset(); document.getElementById('exp-date').value = toISODateString(new Date()); document.getElementById('receipt-ocr-status').classList.add('hidden'); setExpenseSourceType('card'); document.getElementById('expense-entry-modal').classList.remove('hidden'); }
-        function closeExpenseEntryModal() { document.getElementById('expense-entry-modal').classList.add('hidden'); }
+        // HARCAMA & FİŞ (OCR)
+        function openExpenseEntryModal() {
+            if (!cloudConfig) { openCloudModal(); return; }
+            document.getElementById('expense-entry-form').reset();
+            document.getElementById('exp-date').value = toISODateString(new Date());
+            document.getElementById('receipt-ocr-status').classList.add('hidden');
+            setExpenseSourceType('card');
+            document.getElementById('expense-entry-modal').classList.remove('hidden');
+        }
+        function closeExpenseEntryModal() { closeModal('expense-entry-modal'); }
+
         function setExpenseSourceType(t) {
             document.getElementById('exp-source-type').value = t;
+            const btnCard = document.getElementById('exp-src-card');
+            const btnKmh = document.getElementById('exp-src-kmh');
+            const btnAcc = document.getElementById('exp-src-account');
+            const label = document.getElementById('exp-target-label');
             const sel = document.getElementById('exp-target-id');
-            if (t === 'card') sel.innerHTML = creditCards.map(c => `<option value="${c.id}">${escapeHTML(c.bankName)} - ${escapeHTML(c.cardName)}</option>`).join('');
-            else if (t === 'kmh') sel.innerHTML = kmhAccounts.map(k => `<option value="${k.id}">${escapeHTML(k.bankName)} - ${escapeHTML(k.label)}</option>`).join('');
-            else sel.innerHTML = bankAccounts.map(a => `<option value="${a.id}">${escapeHTML(a.bankName)} - ${escapeHTML(a.title)}</option>`).join('');
+
+            const inactiveCls = 'py-2.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 transition';
+            btnCard.className = inactiveCls;
+            btnKmh.className = inactiveCls;
+            btnAcc.className = inactiveCls;
+
+            if (t === 'card') {
+                btnCard.className = 'py-2.5 rounded-xl border bg-purple-600 text-white border-purple-600 shadow-sm transition';
+                label.textContent = 'Hangi Kredi Kartından? *';
+                sel.innerHTML = creditCards.length > 0
+                    ? creditCards.map(c => `<option value="${c.id}">${escapeHTML(c.bankName)} - ${escapeHTML(c.cardName)}</option>`).join('')
+                    : '<option value="">Kayıtlı kart yok</option>';
+            } else if (t === 'kmh') {
+                btnKmh.className = 'py-2.5 rounded-xl border bg-sky-600 text-white border-sky-600 shadow-sm transition';
+                label.textContent = 'Hangi Ek Hesaptan (KMH)? *';
+                sel.innerHTML = kmhAccounts.length > 0
+                    ? kmhAccounts.map(k => `<option value="${k.id}">${escapeHTML(k.bankName)} - ${escapeHTML(k.label || 'KMH')}</option>`).join('')
+                    : '<option value="">Kayıtlı KMH yok</option>';
+            } else {
+                btnAcc.className = 'py-2.5 rounded-xl border bg-indigo-600 text-white border-indigo-600 shadow-sm transition';
+                label.textContent = 'Hangi Banka Hesabından? *';
+                sel.innerHTML = bankAccounts.length > 0
+                    ? bankAccounts.map(a => `<option value="${a.id}">${escapeHTML(a.bankName)} - ${escapeHTML(a.title || 'Vadesiz')}</option>`).join('')
+                    : '<option value="">Kayıtlı hesap yok</option>';
+            }
         }
+
         async function handleReceiptOcr(e) {
-            const f = e.target.files[0]; if (!f || typeof Tesseract === 'undefined') return;
-            const st = document.getElementById('receipt-ocr-status'); st.classList.remove('hidden'); st.textContent = 'Fiş okunuyor...';
+            const file = e.target.files[0]; if (!file) return;
+            const st = document.getElementById('receipt-ocr-status');
+            st.classList.remove('hidden'); st.textContent = 'Fiş taranıyor...';
             try {
-                const { data: { text } } = await Tesseract.recognize(f, 'tur+eng');
-                const m = (text || '').match(/(\d{1,3}(?:[.,]\d{3})*[.,]\d{2})/g);
-                if (m) { const val = Math.max(...m.map(x => parseFloat(x.replace(/\./g, '').replace(',', '.')) || 0)); if (val > 0) document.getElementById('exp-amount').value = val.toFixed(2); }
-                st.textContent = 'Fiş tarandı, kontrol edip kaydedebilirsiniz.';
-            } catch (err) { st.textContent = 'Fiş okunamadı, elle girebilirsiniz.'; }
+                const { data: { text } } = await Tesseract.recognize(file, 'tur+eng');
+                const m = text.match(/(\d{1,3}(?:\.\d{3})*,\d{2}|\d+\.\d{2})/g);
+                if (m) {
+                    const nums = m.map(x => parseFloat(x.replace(/\./g, '').replace(',', '.'))).filter(v => !isNaN(v));
+                    if (nums.length) document.getElementById('exp-amount').value = Math.max(...nums).toFixed(2);
+                }
+                st.textContent = 'Fiş okundu, tutarı kontrol edip kaydedin.';
+            } catch { st.textContent = 'Fiş okunamadı, tutarı elle girin.'; }
         }
+
         function saveUnifiedExpense(e) {
             e.preventDefault();
-            const t = document.getElementById('exp-source-type').value, id = document.getElementById('exp-target-id').value, amt = +document.getElementById('exp-amount').value || 0;
-            if (t === 'card') { const c = creditCards.find(x => x.id === id); if (c) c.singleDebt = +(c.singleDebt + amt).toFixed(2); }
-            if (t === 'kmh') { const k = kmhAccounts.find(x => x.id === id); if (k) k.usedAmount = +(k.usedAmount + amt).toFixed(2); }
+            const t = document.getElementById('exp-source-type').value;
+            const id = document.getElementById('exp-target-id').value;
+            const amt = parseFloat(document.getElementById('exp-amount').value) || 0;
+            if (!id || amt <= 0) return;
+            if (t === 'card') { const c = creditCards.find(x => x.id === id); if (c) c.singleDebt = Number(((Number(c.singleDebt) || 0) + amt).toFixed(2)); }
+            if (t === 'kmh') { const k = kmhAccounts.find(x => x.id === id); if (k) k.usedAmount = Number(((Number(k.usedAmount) || 0) + amt).toFixed(2)); }
             saveAll(); closeExpenseEntryModal(); renderApp(); showToast('Harcama kaydedildi.', 'success');
         }
 
-        function showToast(msg, type = 'info') {
-            const c = document.getElementById('toast-container'), el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold text-white ${type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-700' : 'bg-navy-900'}`;
-            el.textContent = msg; c.appendChild(el); setTimeout(() => el.remove(), 3500);
+        function copyText(txt) {
+            const clean = txt.replace(/\s+/g, '');
+            const el = document.createElement('textarea'); el.value = clean; document.body.appendChild(el); el.select(); document.execCommand('copy'); document.body.removeChild(el);
+            showToast('IBAN panoya kopyalandı.', 'success');
         }
 
-        window.addEventListener('DOMContentLoaded', async () => {
-            const enabled = localStorage.getItem(CLOUD_ENABLED_KEY) === 'true';
-            const last = Number(localStorage.getItem(CLOUD_LAST_ACTIVE_KEY) || 0);
-            if (enabled && last > 0 && Date.now() - last <= AUTO_LOCK_MS) {
-                try { cloudConfig = JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY) || 'null'); } catch (e) { cloudConfig = null; }
-            } else {
-                cloudConfig = null;
-                localStorage.setItem(CLOUD_ENABLED_KEY, 'false');
-            }
-            updateCloudUI();
-            if (cloudConfig) {
-                touchCloudActivity();
-                await pullFromCloud(true);
-            }
-        });
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container'), t = document.createElement('div');
+            const bg = type === 'success' ? 'bg-emerald-900' : (type === 'error' ? 'bg-rose-900' : 'bg-navy-900');
+            t.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium pointer-events-auto`;
+            t.textContent = msg; c.appendChild(t); setTimeout(() => t.remove(), 3500);
+        }
     </script>
 </body>
 </html>
