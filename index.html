@@ -241,7 +241,7 @@
                         <input id="cloud-new-url-input" type="url" placeholder="https://proje-default-rtdb.europe-west1.firebasedatabase.app" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-gray-300 mb-1">Web API Key *</label>
+                        <label class="block text-xs font-medium text-gray-300 mb-1">Web API Key</label>
                         <input id="cloud-new-key-input" type="text" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl bg-gray-900 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-500">
                     </div>
                     <div>
@@ -777,6 +777,7 @@
         }
 
         // Tüm olası Firebase yollarını otomatik tarayarak eski kayıtları bulur
+        // NOT: Web API Key (?auth=) parametresi REST API'de 401 hatasına yol açtığı için kaldırıldı.
         async function pullFromCloud(silent = true) {
             if (!isCloudActive()) return false;
             const vault = encodeURIComponent(cloudConfig.vaultName);
@@ -788,11 +789,15 @@
                 `/kreditrack_data/${vault}`
             ];
 
+            let lastError = null;
             for (const path of candidatePaths) {
                 try {
                     const url = `${cloudConfig.dbUrl}${path}.json`;
                     const res = await fetch(url);
-                    if (!res.ok) continue;
+                    if (!res.ok) {
+                        if (res.status === 401 || res.status === 403) lastError = `Erişim izni hatası (HTTP ${res.status})`;
+                        continue;
+                    }
                     const data = await res.json();
                     const normalized = normalizeCloudPayload(data);
                     if (normalized) {
@@ -810,6 +815,48 @@
                 } catch (e) {
                     console.warn('Yol kontrol hatası:', path, e);
                 }
+            }
+
+            // Aday yollarda bulunamadıysa kök dizini (/.json) tara
+            try {
+                const rootRes = await fetch(`${cloudConfig.dbUrl}/.json`);
+                if (rootRes.ok) {
+                    const rootData = await rootRes.json();
+                    if (rootData && typeof rootData === 'object') {
+                        let normalized = normalizeCloudPayload(rootData);
+                        if (normalized) {
+                            activeCloudPath = '';
+                        } else {
+                            for (const [k, v] of Object.entries(rootData)) {
+                                const tryNorm = normalizeCloudPayload(v);
+                                if (tryNorm) {
+                                    normalized = tryNorm;
+                                    activeCloudPath = `/${encodeURIComponent(k)}`;
+                                    break;
+                                }
+                            }
+                        }
+                        if (normalized) {
+                            state.loans = normalized.loans;
+                            state.kmhAccounts = normalized.kmhAccounts;
+                            state.creditCards = normalized.creditCards;
+                            state.bankAccounts = normalized.bankAccounts;
+                            state.customBanks = normalized.customBanks;
+                            saveLocalState(false);
+                            renderApp();
+                            if (!silent) showToast(`Bulut verileri kök taramayla getirildi (${activeCloudPath || '/'}).`, 'success');
+                            return true;
+                        }
+                    }
+                } else if (rootRes.status === 401 || rootRes.status === 403) {
+                    lastError = `Erişim izni hatası (HTTP ${rootRes.status})`;
+                }
+            } catch (e) {
+                console.warn('Kök tarama hatası:', e);
+            }
+
+            if (!silent && lastError) {
+                showToast(lastError, 'error');
             }
             return false;
         }
