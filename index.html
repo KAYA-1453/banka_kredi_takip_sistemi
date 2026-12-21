@@ -231,6 +231,25 @@
             </div>
         </section>
 
+        <!-- 3.5 BEKLEYEN BANKA SMS'LERİ (MacroDroid / Firebase) -->
+        <section id="pending-sms-section" class="hidden bg-white rounded-2xl border border-sky-200/90 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-sky-50/60 border-b border-sky-100 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs shrink-0">
+                        <i class="fa-solid fa-comment-sms"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-xs sm:text-sm font-bold text-navy-900 flex items-center gap-2">
+                            <span>Bekleyen Banka SMS'leri</span>
+                            <span id="pending-sms-count" class="text-[10px] font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">0</span>
+                        </span>
+                        <span class="text-[11px] text-slate-500 block">Onaylayıp harcamaya dönüştürün veya yoksayın</span>
+                    </div>
+                </div>
+            </div>
+            <div id="pending-sms-list" class="p-3.5 space-y-2 bg-sky-50/20"></div>
+        </section>
+
         <!-- 4. Bankalar Akordeon + Sağda Grafik & Takvim -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 space-y-3">
@@ -352,6 +371,20 @@
 
                 <!-- SEKME 2: FİŞ / HARCAMA -->
                 <form id="qa-panel-expense" onsubmit="saveUnifiedExpense(event)" class="p-5 space-y-4 hidden">
+                    <!-- SMS Yapıştır & Otomatik Doldur -->
+                    <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-comment-sms"></i>
+                                <span>SMS Metni Yapıştır & Otomatik Doldur</span>
+                            </h4>
+                        </div>
+                        <textarea id="sms-paste-input" rows="2" placeholder="Bankadan gelen harcama SMS'ini buraya yapıştırın..."
+                                  class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                        <button type="button" onclick="parseAndFillSMSFromInput()" class="w-full py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">SMS'i Çözümle ve Doldur</button>
+                    </div>
+                    <input type="hidden" id="exp-pending-sms-id" value="">
+
                     <div class="bg-amber-50/70 border border-dashed border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h4 class="text-xs font-bold text-amber-950">Fiş Tara (Kamera veya Galeri)</h4>
@@ -897,7 +930,7 @@
             apiKey: ''
         };
 
-        let loans = [], kmhAccounts = [], creditCards = [], bankAccounts = [], customBanks = [], transactions = [];
+        let loans = [], kmhAccounts = [], creditCards = [], bankAccounts = [], customBanks = [], transactions = [], pendingSms = [];
         let cloudConfig = null, bankChartInstance = null, sessionTimer = null;
         let expandedBanks = new Set();
         let expandedSections = new Set();
@@ -922,6 +955,7 @@
             document.getElementById('qa-panel-expense').reset();
             document.getElementById('exp-date').value = toISODateString(new Date());
             document.getElementById('receipt-ocr-status').classList.add('hidden');
+            document.getElementById('exp-pending-sms-id').value = '';
             setUnifiedPayType('card');
             setExpenseSourceType('card');
             switchQuickActionTab(tab);
@@ -998,7 +1032,7 @@
         ['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => window.addEventListener(ev, () => { if (cloudConfig) touchCloudSession(); }, { passive: true }));
 
         function wipeLocal() {
-            loans = []; kmhAccounts = []; creditCards = []; bankAccounts = []; customBanks = []; transactions = [];
+            loans = []; kmhAccounts = []; creditCards = []; bankAccounts = []; customBanks = []; transactions = []; pendingSms = [];
             expandedBanks.clear(); expandedSections.clear();
             [STORAGE_KEY, KMH_STORAGE_KEY, CC_STORAGE_KEY, BANK_ACC_STORAGE_KEY, CUSTOM_BANKS_KEY, TRANSACTIONS_KEY].forEach(k => localStorage.removeItem(k));
         }
@@ -1145,8 +1179,9 @@
             if (!cloudConfig || !cloudConfig.dbUrl) return;
             try {
                 const endpoint = `${cloudConfig.dbUrl}/${cloudConfig.vaultName}.json`;
+                // PATCH kullanarak pendingSms düğümünü silmeden sadece kendi verilerimizi güncelleriz
                 await fetch(endpoint, {
-                    method: 'PUT',
+                    method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ updatedAt: new Date().toISOString(), loans, kmhAccounts, creditCards, bankAccounts, customBanks, transactions })
                 });
@@ -1166,11 +1201,158 @@
                 bankAccounts = Array.isArray(data.bankAccounts) ? data.bankAccounts : [];
                 customBanks = Array.isArray(data.customBanks) ? data.customBanks : [];
                 transactions = Array.isArray(data.transactions) ? data.transactions : [];
+                if (data.pendingSms && typeof data.pendingSms === 'object') {
+                    pendingSms = Object.entries(data.pendingSms)
+                        .map(([key, val]) => ({ id: key, ...(val || {}) }))
+                        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+                } else {
+                    pendingSms = [];
+                }
                 saveAll(true);
                 renderApp();
                 if (!silent) showToast('Buluttaki verileriniz yüklendi.', 'success');
                 return true;
             } catch (err) { if (!silent) showToast('Bulut sunucusuna ulaşılamadı.', 'error'); return false; }
+        }
+
+        async function deletePendingSmsFromCloud(smsId) {
+            if (!cloudConfig || !cloudConfig.dbUrl || !smsId) return;
+            try {
+                await fetch(`${cloudConfig.dbUrl}/${cloudConfig.vaultName}/pendingSms/${encodeURIComponent(smsId)}.json`, { method: 'DELETE' });
+                pendingSms = pendingSms.filter(s => s.id !== smsId);
+                renderPendingSms();
+                showToast('SMS kaydı temizlendi.', 'info');
+            } catch {
+                showToast('SMS silinemedi.', 'error');
+            }
+        }
+
+        function parseBankSmsText(text) {
+            const raw = String(text || '');
+            const trNorm = (s) => String(s || '')
+                .toLowerCase()
+                .replace(/ı/g, 'i').replace(/İ/g, 'i')
+                .replace(/ğ/g, 'g').replace(/ü/g, 'u')
+                .replace(/ş/g, 's').replace(/ö/g, 'o')
+                .replace(/ç/g, 'c');
+
+            // 1. Tutar: Önce mutlaka yanında TL / TRY / ₺ olan tutarı ara (kart son 4 hanesiyle karışmasın)
+            let amount = 0;
+            const amountMatch = raw.match(/(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})|\d+(?:[.,]\d{1,2}))\s*(?:TL|TRY|₺)\b/i)
+                || raw.match(/₺\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})|\d+(?:[.,]\d{1,2}))/i)
+                || raw.match(/(\d+)\s*(?:TL|TRY|₺)\b/i);
+            if (amountMatch && amountMatch[1]) {
+                const normalized = amountMatch[1].includes(',')
+                    ? amountMatch[1].replace(/\./g, '').replace(',', '.')
+                    : amountMatch[1];
+                amount = parseFloat(normalized) || 0;
+            }
+
+            // 2. Tarih: GG.AA.YYYY veya GG/AA/YYYY
+            let dateStr = '';
+            const dateMatch = raw.match(/\b(\d{2})[./](\d{2})[./](\d{4})\b/);
+            if (dateMatch) {
+                dateStr = `${dateMatch[3]}-${dateMatch[2]}-${dateMatch[1]}`;
+            }
+
+            // 3. Açıklama / Mağaza Adı: "tarihinde X firmasindan / isyerinden / adresinden"
+            let description = '';
+            const merchMatch = raw.match(/tarihinde\s+(.+?)\s+(?:firmasindan|isyerinden|işyerinden|adresinden|uzerinden|üzerinden)\b/i)
+                || raw.match(/kartinizla\s+(.+?)\s+(?:firmasindan|isyerinden|işyerinden)\b/i);
+            if (merchMatch && merchMatch[1]) {
+                description = merchMatch[1].trim();
+            } else {
+                description = raw.replace(/\s+/g, ' ').trim().substring(0, 60);
+            }
+
+            // 4. Banka & Kart/KMH Eşleştirme (Puanlama ile: "platinum" tek başına yanlış kart seçmesin)
+            const normText = trNorm(raw);
+            let bestCard = null, bestCardScore = 0;
+            creditCards.forEach(c => {
+                let score = 0;
+                const bName = trNorm(c.bankName).trim();
+                const cName = trNorm(c.cardName).trim();
+                if (bName && normText.includes(bName)) score += 10;
+                if (cName && normText.includes(cName)) score += 12;
+                cName.split(/\s+/).forEach(w => {
+                    if (w.length >= 4 && !['platinum', 'kart', 'card', 'classic', 'gold'].includes(w) && normText.includes(w)) {
+                        score += 6;
+                    }
+                });
+                if (bName.includes('yapi kredi') && (normText.includes('world') || normText.includes('yapi kredi'))) score += 8;
+                if (bName.includes('akbank') && normText.includes('axess')) score += 8;
+                if (bName.includes('is bank') && normText.includes('maximum')) score += 8;
+                if (bName.includes('garanti') && normText.includes('bonus')) score += 8;
+                if (score > bestCardScore) { bestCardScore = score; bestCard = c; }
+            });
+
+            let bestKmh = null;
+            if (!bestCard) {
+                bestKmh = kmhAccounts.find(k => {
+                    const bName = trNorm(k.bankName).trim();
+                    const lName = trNorm(k.label).trim();
+                    return (bName && normText.includes(bName)) || (lName && lName.length >= 4 && normText.includes(lName));
+                }) || null;
+            }
+
+            return {
+                amount,
+                date: dateStr,
+                description,
+                sourceType: bestCard ? 'card' : (bestKmh ? 'kmh' : 'card'),
+                targetId: bestCard ? bestCard.id : (bestKmh ? bestKmh.id : '')
+            };
+        }
+
+        function parseAndFillSMSFromInput() {
+            const text = document.getElementById('sms-paste-input').value.trim();
+            if (!text) { showToast('Lütfen önce SMS metnini yapıştırın.', 'error'); return; }
+            const parsed = parseBankSmsText(text);
+            if (parsed.amount > 0) document.getElementById('exp-amount').value = parsed.amount.toFixed(2);
+            if (parsed.date) document.getElementById('exp-date').value = parsed.date;
+            document.getElementById('exp-desc').value = parsed.description;
+            setExpenseSourceType(parsed.sourceType);
+            if (parsed.targetId) document.getElementById('exp-target-id').value = parsed.targetId;
+            showToast('SMS çözümlendi, bilgileri kontrol edip kaydedin.', 'success');
+        }
+
+        function convertPendingSmsToExpense(smsId) {
+            const sms = pendingSms.find(s => s.id === smsId);
+            if (!sms) return;
+            const parsed = parseBankSmsText(sms.message || '');
+            openQuickActionModal('expense');
+            document.getElementById('sms-paste-input').value = sms.message || '';
+            document.getElementById('exp-pending-sms-id').value = smsId;
+            if (parsed.amount > 0) document.getElementById('exp-amount').value = parsed.amount.toFixed(2);
+            document.getElementById('exp-desc').value = parsed.description;
+            if (parsed.date) document.getElementById('exp-date').value = parsed.date;
+            else if (sms.date) document.getElementById('exp-date').value = sms.date;
+            setExpenseSourceType(parsed.sourceType);
+            if (parsed.targetId) document.getElementById('exp-target-id').value = parsed.targetId;
+        }
+
+        function renderPendingSms() {
+            const sec = document.getElementById('pending-sms-section');
+            const list = document.getElementById('pending-sms-list');
+            if (!pendingSms || pendingSms.length === 0) {
+                sec.classList.add('hidden');
+                return;
+            }
+            sec.classList.remove('hidden');
+            document.getElementById('pending-sms-count').textContent = pendingSms.length;
+            list.innerHTML = pendingSms.map(s => `
+                <div class="bg-white rounded-xl p-3 border border-sky-200 space-y-2">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold text-sky-900">${escapeHTML(s.sender || 'Banka SMS')}</span>
+                        <span class="text-slate-400">${escapeHTML(s.date || '')}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 leading-relaxed">${escapeHTML(s.message || '')}</p>
+                    <div class="grid grid-cols-2 gap-2 pt-0.5">
+                        <button type="button" onclick="convertPendingSmsToExpense('${escapeHTML(s.id)}')" class="py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-semibold">Harcamaya Dönüştür</button>
+                        <button type="button" onclick="deletePendingSmsFromCloud('${escapeHTML(s.id)}')" class="py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-[11px] font-semibold">Yoksay</button>
+                    </div>
+                </div>
+            `).join('');
         }
 
         // HESAPLAMA & GÖRÜNÜM
@@ -1211,6 +1393,7 @@
             if (!cloudConfig) return;
             updateDashboard();
             renderUpcoming();
+            renderPendingSms();
             renderBanksAccordion();
             renderChart();
             renderCashflow();
@@ -2131,13 +2314,14 @@
             } catch { st.textContent = 'Fiş okunamadı, tutarı elle girin.'; }
         }
 
-        function saveUnifiedExpense(e) {
+        async function saveUnifiedExpense(e) {
             e.preventDefault();
             const t = document.getElementById('exp-source-type').value;
             const id = document.getElementById('exp-target-id').value;
             const amt = parseFloat(document.getElementById('exp-amount').value) || 0;
             const desc = document.getElementById('exp-desc').value.trim() || 'Harcama';
             const date = document.getElementById('exp-date').value || toISODateString(new Date());
+            const pendingId = document.getElementById('exp-pending-sms-id').value;
             if (!id || amt <= 0) return;
             if (t === 'card') {
                 const c = creditCards.find(x => x.id === id);
@@ -2157,6 +2341,11 @@
                 const a = bankAccounts.find(x => x.id === id);
                 if (a) addTransaction(a.bankName, 'Hesap', `${a.title || 'Vadesiz'}: ${desc}`, amt, 'expense', date);
             }
+            if (pendingId) {
+                document.getElementById('exp-pending-sms-id').value = '';
+                await deletePendingSmsFromCloud(pendingId);
+            }
+            document.getElementById('sms-paste-input').value = '';
             saveAll(); closeModal('quick-action-modal'); renderApp(); showToast('Harcama kaydedildi.', 'success');
         }
 
