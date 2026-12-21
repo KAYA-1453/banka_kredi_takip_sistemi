@@ -49,6 +49,10 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
+                <button onclick="scrollToAndRefreshPendingSms()" id="header-sms-btn" class="hidden relative bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-2 rounded-xl text-xs font-medium transition items-center gap-1.5" title="Bekleyen Banka SMS'leri">
+                    <i class="fa-solid fa-comment-sms text-sky-400 text-sm"></i>
+                    <span id="header-sms-badge" class="hidden bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full leading-tight">0</span>
+                </button>
                 <button onclick="openCloudModal()" id="cloud-status-btn" class="bg-navy-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5" title="Firebase Bulut Senkronizasyonu">
                     <span id="cloud-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
                     <i class="fa-solid fa-cloud text-amber-400"></i>
@@ -231,11 +235,11 @@
             </div>
         </section>
 
-        <!-- 3.5 BEKLEYEN BANKA SMS'LERİ (MacroDroid / Firebase) -->
-        <section id="pending-sms-section" class="hidden bg-white rounded-2xl border border-sky-200/90 shadow-sm overflow-hidden">
-            <div class="px-4 py-3 bg-sky-50/60 border-b border-sky-100 flex items-center justify-between gap-2">
+        <!-- 3.5 BEKLEYEN BANKA SMS'LERİ (MacroDroid / Firebase - Her Zaman Görünür) -->
+        <section id="pending-sms-section" class="bg-white rounded-2xl border border-sky-200/90 shadow-sm overflow-hidden">
+            <div class="px-4 py-3 bg-sky-50/60 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs shrink-0">
+                    <div id="pending-sms-icon-box" class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-xs shrink-0">
                         <i class="fa-solid fa-comment-sms"></i>
                     </div>
                     <div class="min-w-0">
@@ -243,11 +247,15 @@
                             <span>Bekleyen Banka SMS'leri</span>
                             <span id="pending-sms-count" class="text-[10px] font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">0</span>
                         </span>
-                        <span class="text-[11px] text-slate-500 block">Onaylayıp harcamaya dönüştürün veya yoksayın</span>
+                        <span id="pending-sms-subtitle" class="text-[11px] text-slate-500 block">Yeni banka SMS'i bekleniyor</span>
                     </div>
                 </div>
+                <button type="button" onclick="refreshPendingSms()" class="px-2.5 py-1.5 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-800 text-[11px] font-semibold flex items-center gap-1.5 shrink-0 transition" title="Firebase'den SMS'leri Yenile">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span>Yenile</span>
+                </button>
             </div>
-            <div id="pending-sms-list" class="p-3.5 space-y-2 bg-sky-50/20"></div>
+            <div id="pending-sms-list" class="hidden p-3.5 space-y-2 bg-sky-50/20 border-t border-sky-100"></div>
         </section>
 
         <!-- 4. Bankalar Akordeon + Sağda Grafik & Takvim -->
@@ -1088,6 +1096,8 @@
             document.getElementById('app-dashboard').classList.toggle('hidden', !isOnline);
             document.getElementById('header-add-bank-btn').classList.toggle('hidden', !isOnline);
             document.getElementById('header-add-bank-btn').classList.toggle('flex', isOnline);
+            document.getElementById('header-sms-btn').classList.toggle('hidden', !isOnline);
+            document.getElementById('header-sms-btn').classList.toggle('flex', isOnline);
             document.getElementById('mobile-fab-group').classList.toggle('hidden', !isOnline);
 
             document.getElementById('cloud-btn-text').textContent = isOnline ? 'Bulut Aktif' : 'Bulut Pasif';
@@ -1215,6 +1225,32 @@
             } catch (err) { if (!silent) showToast('Bulut sunucusuna ulaşılamadı.', 'error'); return false; }
         }
 
+        async function refreshPendingSms() {
+            if (!cloudConfig || !cloudConfig.dbUrl) return;
+            try {
+                const res = await fetch(`${cloudConfig.dbUrl}/${cloudConfig.vaultName}/pendingSms.json`);
+                if (!res.ok) { showToast('SMS listesi alınamadı.', 'error'); return; }
+                const data = await res.json();
+                if (data && typeof data === 'object') {
+                    pendingSms = Object.entries(data)
+                        .map(([key, val]) => ({ id: key, ...(val || {}) }))
+                        .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+                } else {
+                    pendingSms = [];
+                }
+                renderPendingSms();
+                showToast(pendingSms.length > 0 ? `${pendingSms.length} bekleyen SMS bulundu.` : 'Yeni bekleyen SMS yok.', 'info');
+            } catch {
+                showToast('SMS yenileme hatası.', 'error');
+            }
+        }
+
+        async function scrollToAndRefreshPendingSms() {
+            const sec = document.getElementById('pending-sms-section');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            await refreshPendingSms();
+        }
+
         async function deletePendingSmsFromCloud(smsId) {
             if (!cloudConfig || !cloudConfig.dbUrl || !smsId) return;
             try {
@@ -1332,14 +1368,31 @@
         }
 
         function renderPendingSms() {
-            const sec = document.getElementById('pending-sms-section');
             const list = document.getElementById('pending-sms-list');
-            if (!pendingSms || pendingSms.length === 0) {
-                sec.classList.add('hidden');
+            const countEl = document.getElementById('pending-sms-count');
+            const subtitleEl = document.getElementById('pending-sms-subtitle');
+            const iconBox = document.getElementById('pending-sms-icon-box');
+            const headerBadge = document.getElementById('header-sms-badge');
+
+            const count = Array.isArray(pendingSms) ? pendingSms.length : 0;
+            countEl.textContent = count;
+
+            if (headerBadge) {
+                headerBadge.textContent = count;
+                headerBadge.classList.toggle('hidden', count === 0);
+            }
+
+            if (count === 0) {
+                subtitleEl.textContent = 'Yeni banka SMS\'i bekleniyor';
+                iconBox.className = 'w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-xs shrink-0';
+                list.classList.add('hidden');
+                list.innerHTML = '';
                 return;
             }
-            sec.classList.remove('hidden');
-            document.getElementById('pending-sms-count').textContent = pendingSms.length;
+
+            subtitleEl.textContent = 'Onaylayıp harcamaya dönüştürün veya yoksayın';
+            iconBox.className = 'w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center text-xs shrink-0';
+            list.classList.remove('hidden');
             list.innerHTML = pendingSms.map(s => `
                 <div class="bg-white rounded-xl p-3 border border-sky-200 space-y-2">
                     <div class="flex items-center justify-between text-[11px]">
