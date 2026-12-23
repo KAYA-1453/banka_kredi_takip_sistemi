@@ -1185,15 +1185,33 @@
             showToast(isTimeout ? '5 dakika işlem yapılmadığı için bulut bağlantısı kilitlendi.' : 'Bulut bağlantısı kesildi.', 'info');
         }
 
+        function buildUpcomingAlertText() {
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const items = [];
+            loans.forEach(l => {
+                if (l.paidInstallments >= l.totalInstallments) return;
+                const next = addMonthsWithAnchorDay(l.startDate, l.paidInstallments); next.setHours(0, 0, 0, 0);
+                const diff = Math.round((next - today) / 86400000);
+                if (diff <= 30) {
+                    const label = diff < 0 ? `${Math.abs(diff)} gün gecikti` : (diff === 0 ? 'Bugün son gün' : `${diff} gün kaldı`);
+                    items.push({ diff, text: `${l.bankName} ${l.loanType}: ${formatCurrency(l.monthlyInstallment)} (${label})` });
+                }
+            });
+            items.sort((a, b) => a.diff - b.diff);
+            if (items.length === 0) return 'Yaklaşan kredi ödemeniz bulunmuyor.';
+            return items.length === 1 ? items[0].text : `${items[0].text} (+${items.length - 1} ödeme daha)`;
+        }
+
         async function pushToCloud() {
             if (!cloudConfig || !cloudConfig.dbUrl) return;
             try {
                 const endpoint = `${cloudConfig.dbUrl}/${cloudConfig.vaultName}.json`;
+                const upcomingAlert = buildUpcomingAlertText();
                 // PATCH kullanarak pendingSms düğümünü silmeden sadece kendi verilerimizi güncelleriz
                 await fetch(endpoint, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ updatedAt: new Date().toISOString(), loans, kmhAccounts, creditCards, bankAccounts, customBanks, transactions })
+                    body: JSON.stringify({ updatedAt: new Date().toISOString(), upcomingAlert, loans, kmhAccounts, creditCards, bankAccounts, customBanks, transactions })
                 });
             } catch (err) { console.warn('Bulut yazma hatası:', err); }
         }
